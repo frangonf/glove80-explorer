@@ -438,11 +438,6 @@ export function History({ onFrame, base, layer }: AtlasProps) {
           load={() => setImporting('after')}
         />
       </div>
-      {[...new Set([...pair.before.warnings, ...pair.after.warnings])].map((warning) => (
-        <p className="atlas-caption" key={warning}>
-          {warning}
-        </p>
-      ))}
       {example && (
         <p className="atlas-caption">
           The QWERTY layers exchanged equals and grave on both systems. The 76783550 bindings are

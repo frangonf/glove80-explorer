@@ -475,11 +475,24 @@ export function Help({ close }: { close: () => void }) {
         Large text is the tap. Purple text is the hold. A dot marks inheritance, × means blocked.
         Lighting previews configured colors with locks off. On Compare, dots also mark changed keys.
       </p>
+      <h3>Try your keyboard</h3>
+      <p>
+        Type with Live keys on. Amber marks possible matches. Your browser sees the result of a gesture
+        and can miss the keys you held. Choose Test keys to try slash, or Live keys to pause. Text fields
+        are ignored.
+      </p>
+      <h3>Use the tools</h3>
+      <p>
+        Choose Write to play a phrase or Simulate to replay on-screen presses. Practice tracks your
+        progress on this device. Analyze compares the seven base layouts. Open Gallery for community
+        layouts or Revisions to compare two maps.
+      </p>
       <h3>Explore in 3D</h3>
       <p>
         Drag to orbit. Hold Shift or select Pan to move the board. Choose Profile to see the keywells,
         attach the palm rests or select Explode to separate the caps and switches. The model uses
-        firmware key positions and MoErgo’s mounting dimensions. Surface curves are estimates.
+        firmware key positions and MoErgo’s mounting dimensions. Surface curves are estimates. Open 3D
+        settings to show hands or browse the layer stack.
       </p>
       <h3>Keyboard controls</h3>
       <p>

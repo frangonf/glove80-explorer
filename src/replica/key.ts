@@ -12,8 +12,10 @@ export function faces(p: Props, style: Setup = defaults) {
     const override = p.legends?.[k]
     const tap = override || (p.raw ? id.slice(3) : cell.tap)
     const sub = p.raw ? id.slice(0, 2) : (p.holds && !override && cell.hold) || ''
-    const lit = !!(p.selected?.includes(k) || p.chord?.includes(k))
+    const definite = !!(p.selected?.includes(k) || p.chord?.includes(k))
     const held = !!p.held?.includes(k)
+    const candidate = !definite && !held && !!p.possible?.includes(k)
+    const lit = definite || candidate
     const highlight = p.diff?.includes(k) || p.hint?.includes(k)
     const color = p.lights && (p.colors ?? rgb[p.layer])?.[k]
     const layout = color && /^#[0-9a-f]{6}$/i.test(color) && color !== '#000000' ? color : ''
@@ -33,19 +35,21 @@ export function faces(p: Props, style: Setup = defaults) {
                 : ''
             : layout
     const off = cell.raw === '&none'
-    const original = lit
-      ? '#7753ec'
-      : held
-        ? '#96edd0'
-        : highlight
-          ? '#c5b7ff'
-          : off
-            ? '#b7bcc7'
-            : rot || k === 64 || k === 79
-              ? '#dfd6ff'
-              : k < 10 || cell.raw.startsWith('&mo ')
-                ? '#d5d9ea'
-                : '#fcfcff'
+    const original = candidate
+      ? '#aa571a'
+      : lit
+        ? '#7753ec'
+        : held
+          ? '#96edd0'
+          : highlight
+            ? '#c5b7ff'
+            : off
+              ? '#b7bcc7'
+              : rot || k === 64 || k === 79
+                ? '#dfd6ff'
+                : k < 10 || cell.raw.startsWith('&mo ')
+                  ? '#d5d9ea'
+                  : '#fcfcff'
     const charcoal = style.finish === 'Graphite' && !lit && !held
     const base =
       lit || held
@@ -78,7 +82,14 @@ export function faces(p: Props, style: Setup = defaults) {
       charcoal,
       finish: style.finish,
       ink: lit || charcoal ? '#ffffff' : off || muted ? '#737888' : '#161828',
-      description: id + ' · ' + tap + (sub ? ' ' + sub : '') + ' · ' + cell.detail,
+      description:
+        id +
+        ' · ' +
+        tap +
+        (sub ? ' ' + sub : '') +
+        ' · ' +
+        cell.detail +
+        (candidate ? ' · possible match' : ''),
     }
   })
 }

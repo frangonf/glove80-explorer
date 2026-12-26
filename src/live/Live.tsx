@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Activity, CircleHelp } from 'lucide-react'
 import { positions, type Cell } from '../model'
-import { hostMatch } from './match'
+import { hostMatch, livePositions } from './match'
 import './live.css'
 
 export function isEditing(target: EventTarget | null) {
@@ -69,7 +69,7 @@ export function useLive(row: Cell[], base: Cell[], disabled = false, onMatch?: (
           e.stopImmediatePropagation()
         }
       }
-      const code = e.code || e.key
+      const code = e.code && e.code !== 'Unidentified' ? e.code : e.key
       if (!code || e.key === 'Process') return
       clearTimeout(timers.get(code))
       if (!e.repeat || !down.has(code)) {
@@ -96,7 +96,7 @@ export function useLive(row: Cell[], base: Cell[], disabled = false, onMatch?: (
       )
     }
     function up(e: KeyboardEvent) {
-      const code = e.code || e.key
+      const code = e.code && e.code !== 'Unidentified' ? e.code : e.key
       if (!down.has(code)) return
       clearTimeout(timers.get(code))
       if (e.key === 'Meta') {
@@ -122,7 +122,7 @@ export function useLive(row: Cell[], base: Cell[], disabled = false, onMatch?: (
       document.removeEventListener('visibilitychange', reset)
     }
   }, [enabled, disabled])
-  const keys = [...new Set(active.flatMap((a) => a.keys))]
+  const { keys, certain } = livePositions(active)
   const caption = active
     .map(
       (a) =>
@@ -177,11 +177,12 @@ export function useLive(row: Cell[], base: Cell[], disabled = false, onMatch?: (
         <p>
           Only key events delivered to this page light up. Text fields are ignored. Nothing you type is
           saved or sent. The browser sees the output after firmware processing, so multiple positions may
-          light up. Select your current layer manually. Silent layer holds and OS-reserved keys can be
-          invisible. Use Test keys to try punctuation without opening search.
+          light up. Only unambiguous matches count in practice. Select your current layer manually.
+          Silent layer holds and OS-reserved keys can be invisible. Use Test keys to try punctuation
+          without opening search.
         </p>
       )}
     </div>
   )
-  return { keys, control, caption }
+  return { keys, certain, control, caption }
 }

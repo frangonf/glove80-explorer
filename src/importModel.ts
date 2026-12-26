@@ -7,9 +7,55 @@ import { positions, type Cell, type Result } from './model'
 const aliases = new Map(
   Object.entries({
     BACKSPACE: 'BSPC',
+    BKSP: 'BSPC',
+    SPC: 'SPACE',
+    EQL: 'EQUAL',
+    EXCLAMATION: 'EXCL',
+    BANG: 'EXCL',
+    AT_SIGN: 'AT',
+    ATSN: 'AT',
+    POUND: 'HASH',
+    DOLLAR: 'DLLR',
+    PERCENT: 'PRCNT',
+    PRCT: 'PRCNT',
+    CRRT: 'CARET',
+    AMPERSAND: 'AMPS',
+    ASTERISK: 'STAR',
+    ASTRK: 'STAR',
+    LPRN: 'LPAR',
+    RPRN: 'RPAR',
+    UNDERSCORE: 'UNDER',
+    LCUR: 'LBRC',
+    RCUR: 'RBRC',
+    SCLN: 'SEMI',
+    COLN: 'COLON',
+    APOS: 'SQT',
+    QUOT: 'SQT',
+    GRAV: 'GRAVE',
+    TILD: 'TILDE',
+    CMMA: 'COMMA',
+    LESS_THAN: 'LT',
+    GREATER_THAN: 'GT',
+    LABT: 'LT',
+    RABT: 'GT',
+    QUESTION: 'QMARK',
+    CLCK: 'CAPS',
+    PRINTSCREEN: 'PSCRN',
+    PRSC: 'PSCRN',
+    SCROLLLOCK: 'SLCK',
+    SCLK: 'SLCK',
+    PAUS: 'PAUSE_BREAK',
+    PGUP: 'PAGE_UP',
+    PGDN: 'PG_DN',
+    RARW: 'RIGHT',
+    LARW: 'LEFT',
+    DARW: 'DOWN',
+    UARW: 'UP',
     RETURN: 'RET',
     ESCAPE: 'ESC',
     SPACEBAR: 'SPACE',
+    LSHIFT: 'LSHFT',
+    RSHIFT: 'RSHFT',
     LSFT: 'LSHFT',
     LCTL: 'LCTRL',
     RSFT: 'RSHFT',
@@ -18,15 +64,48 @@ const aliases = new Map(
     RIGHT_SHIFT: 'RSHFT',
     LEFT_CONTROL: 'LCTRL',
     RIGHT_CONTROL: 'RCTRL',
-    LALT: 'LALT',
+    LEFT_ALT: 'LALT',
+    RIGHT_ALT: 'RALT',
+    LEFT_GUI: 'LGUI',
+    RIGHT_GUI: 'RGUI',
+    LEFT_META: 'LGUI',
+    RIGHT_META: 'RGUI',
+    LEFT_COMMAND: 'LGUI',
+    RIGHT_COMMAND: 'RGUI',
+    LEFT_WIN: 'LGUI',
+    RIGHT_WIN: 'RGUI',
+    LMETA: 'LGUI',
+    RMETA: 'RGUI',
     LCMD: 'LGUI',
     RCMD: 'RGUI',
     LWIN: 'LGUI',
     RWIN: 'RGUI',
     C_PP: 'C_PLAY_PAUSE',
+    K_PLAY_PAUSE: 'C_PLAY_PAUSE',
+    K_PP: 'C_PLAY_PAUSE',
+    K_PREVIOUS: 'C_PREV',
+    K_PREV: 'C_PREV',
+    C_PREVIOUS: 'C_PREV',
+    K_NEXT: 'C_NEXT',
+    K_STOP2: 'C_STOP',
+    K_EJECT: 'C_EJECT',
+    K_CALCULATOR: 'K_CALC',
+    K_VOLUME_UP: 'C_VOL_UP',
+    K_VOLUME_DOWN: 'C_VOL_DN',
+    C_VOLUME_UP: 'C_VOL_UP',
+    C_VOLUME_DOWN: 'C_VOL_DN',
+    C_BRIGHTNESS_INC: 'C_BRI_UP',
+    C_BRIGHTNESS_DEC: 'C_BRI_DN',
+    C_BRI_INC: 'C_BRI_UP',
+    C_BRI_DEC: 'C_BRI_DN',
     K_VOL_UP: 'C_VOL_UP',
     K_VOL_DN: 'C_VOL_DN',
     K_MUTE: 'C_MUTE',
+    K_VOL_UP2: 'C_VOL_UP',
+    K_VOLUME_UP2: 'C_VOL_UP',
+    K_VOL_DN2: 'C_VOL_DN',
+    K_VOLUME_DOWN2: 'C_VOL_DN',
+    K_MUTE2: 'C_MUTE',
     K_CMENU: 'K_APP',
     SEMICOLON: 'SEMI',
     APOSTROPHE: 'SQT',
@@ -44,6 +123,15 @@ const aliases = new Map(
     BACKSLASH: 'BSLH',
     LEFT_BRACKET: 'LBKT',
     RIGHT_BRACKET: 'RBKT',
+    LEFT_BRACE: 'LBRC',
+    RIGHT_BRACE: 'RBRC',
+    KP_NUMLOCK: 'KP_NUM',
+    KP_NLCK: 'KP_NUM',
+    KP_ASTERISK: 'KP_MULTIPLY',
+    KP_SUBTRACT: 'KP_MINUS',
+    KP_LEFT_PARENTHESIS: 'KP_LPAR',
+    KP_RIGHT_PARENTHESIS: 'KP_RPAR',
+    KP_EQUAL_AS400: 'KP_EQUAL',
   }),
 )
 const otherCodes = new Map(
@@ -52,7 +140,8 @@ const otherCodes = new Map(
     RGUI: 'RGUI',
     RSHFT: 'RShift',
     LCTRL: 'Ctrl',
-    C_PLAY_PAUSE: 'Play',
+    C_PLAY_PAUSE: '▶Ⅱ',
+    C_PAUSE: 'MediaPause',
     C_MUTE: 'Mute',
     C_VOL_UP: 'Vol+',
     C_VOL_DN: 'Vol−',
@@ -94,7 +183,7 @@ function code(raw = '') {
     values.push(mods.get(wrapper[1])!)
     token = wrapper[2]
   }
-  token = aliases.get(token) ?? token
+  token = aliases.get(token) ?? token.replace(/^(KP_)?NUM(?:BER)?_(\d)$/, '$1N$2')
   let name = otherCodes.get(token)
   if (!name && /^[A-Z][A-Z_0-9]{0,40}$/.test(token) && !/^(?:RIGHT_|LEFT_|MOUSE_)/.test(token)) {
     const l = legend('&kp ' + token, 0)
@@ -115,7 +204,10 @@ function layerIndex(layers: ImportedLayout['layers'], ref: string) {
 export function isMomentary(binding: string) {
   return /^&(mo|lt|layer|layer_td|lower|magic|thumb|stumb|crumb|space|thumb_engram_AT)\b/.test(binding)
 }
-export type LocalCell = Cell & { to: number; custom: boolean }
+// The keycap may have a custom label, or a long shortcut may be shortened.
+// Keep the original output separately for live matching. A layer's name
+// never becomes a keyboard event, even when it happens to be 'A' or 'F1'.
+export type LocalCell = Cell & { to: number; custom: boolean; hostTap: string }
 export function localCell(layers: ImportedLayout['layers'], raw: string, layer = 0, k = 0): LocalCell {
   const [behavior, a = '', b = ''] = raw.trim().split(/\s+/)
   const entry = (tap: string, detail: string, hold?: string, to = -1, custom = false): LocalCell => ({
@@ -123,6 +215,7 @@ export function localCell(layers: ImportedLayout['layers'], raw: string, layer =
     k,
     layer,
     tap: short(tap),
+    hostTap: ['&kp', '&mt', '&lt', '&sk', '&kt'].includes(behavior) ? tap : '',
     hold: hold && short(hold),
     detail,
     to,
@@ -181,10 +274,11 @@ export function localCell(layers: ImportedLayout['layers'], raw: string, layer =
   const meaning = 'Custom behavior · ' + raw
   if (to >= 0 && b && b !== '0') {
     const tap = (behavior === '&stumb' ? '•' : '') + code(b)
-    return entry(tap, meaning, layers[to].name, to, true)
+    return { ...entry(tap, meaning, layers[to].name, to, true), hostTap: tap }
   }
   const args = raw.match(/^&_?(?:Left|Right|Middy)\w*\s*\((\w+),/)
-  return entry(args ? code(args[1]) : name, meaning, undefined, to, true)
+  const hostTap = args ? code(args[1]) : ''
+  return { ...entry(hostTap || name, meaning, undefined, to, true), hostTap }
 }
 export function importedData(layout: ImportedLayout) {
   const rows = layout.layers.map((l, i) =>
