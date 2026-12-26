@@ -1,0 +1,61 @@
+# Maintain the project
+
+[Glove80 Explorer](../README.md) / How-to guides
+
+Start in the Explorer directory after [installing the project](../README.md#install). The normal development and production builds use the two JSON files already in the repository. The firmware checkout is only needed to regenerate or verify those files.
+
+## Check a change
+
+```sh
+mise run check
+```
+
+This runs Prettier, Oxlint, Vitest, TypeScript and the production build. Use `mise run test` for the unit suite alone.
+
+For browser tests, install the Chromium headless shell once, then run [Playwright](https://playwright.dev/).
+
+```sh
+mise exec -- pnpm exec playwright install chromium --only-shell
+mise run e2e
+```
+
+If Chromium is already installed, you can supply its executable path in `CHROMIUM_PATH`. The [Playwright configuration](../playwright.config.ts) starts a separate production preview on port 5187. Leave that port free. The suite exercises both themes, keyboard and touch navigation, imports, WebGL interaction, fallback and print layout. It uses software rendering for 3D checks.
+
+## Refresh the bundled layout
+
+Use this procedure for Fran’s modular fork. To inspect someone else’s layout, [import it in the browser](how-to.md#open-a-moergo-layout).
+
+1. Install [Git](https://git-scm.com/) and [Python](https://www.python.org/) 3.10 or later. Place [frangonf/zmk](https://github.com/frangonf/zmk) next to the Explorer directory under the name `zmk`.
+2. Check which firmware revision the exporter will read.
+
+   ```sh
+   git -C ../zmk rev-parse refs/heads/main
+   python3 scripts/sync.py --check
+   ```
+
+   The second command compares the keymap snapshot with local `main`. A stale snapshot produces a nonzero exit status. This check covers `firmware.json` only.
+
+3. When you want to replace the snapshot, run the following commands. Preserve any manual edits to the generated files first.
+
+   ```sh
+   mise run sync
+   python3 scripts/sync.py --check
+   mise run check
+   ```
+
+4. Review [firmware.json](../src/firmware.json) and [glyphs.json](../src/glyphs.json) together. Check the revision, layer names, combos, lighting maps and changed Unicode recipes. Try the euro sign guide and a Linux layer in the browser before sharing the build.
+
+The [keymap exporter](../scripts/sync.py) and [glyph indexer](../scripts/glyphs.py) read committed files with `git show`. Switching the firmware checkout to a feature branch or editing uncommitted files leaves the export source at local `main`. A change to the fork’s layer structure can require corresponding changes to the exporter, [layer model](../src/model.ts) and tests.
+
+## Serve a static build
+
+```sh
+mise run build
+mise run preview
+```
+
+Open the preview URL and try **Import** → **Try example** and **3D**. The example exercises the local worker and bundled keymap. The 3D view loads its own JavaScript chunks.
+
+Deploy the contents of `dist/` together to a static HTTP server. Keep the `assets/` directory, `sample.keymap` and `THIRD_PARTY_NOTICES.txt` alongside `index.html`. The [Vite configuration](../vite.config.ts) uses relative asset paths for subdirectory hosting. Serve JavaScript with a JavaScript MIME type so browsers can load the modules and import worker.
+
+Before publishing a refreshed snapshot, review its contents. The deployed files include the bindings, combos, character recipes and source revision. Separately imported user layouts stay in the visitor’s tab.
