@@ -93,6 +93,8 @@ export function Share() {
   )
 }
 export function Walkthrough({
+  speed,
+  setSpeed,
   base,
   g,
   i,
@@ -105,6 +107,8 @@ export function Walkthrough({
 }: {
   base: number
   g: Guide
+  speed: number
+  setSpeed: (n: number) => void
   i: number
   go: (i: number) => void
   playing: boolean
@@ -150,6 +154,20 @@ export function Walkthrough({
             {playing ? <Pause /> : i === g.steps.length - 1 ? <RotateCcw /> : <Play />}
             {playing ? 'Pause' : i === g.steps.length - 1 ? 'Replay' : 'Play'}
           </button>
+        )}
+        {g.steps.length > 1 && (
+          <select
+            className="guide-rate"
+            aria-label="Guide speed"
+            value={speed}
+            onChange={(e) => setSpeed(+e.target.value)}
+          >
+            {[0.25, 0.5, 1, 1.5, 2].map((n) => (
+              <option key={n} value={n}>
+                {n}×
+              </option>
+            ))}
+          </select>
         )}
         {g.steps.map((s, n) => (
           <button className="step" key={n} aria-pressed={i === n} onClick={() => go(n)}>

@@ -124,6 +124,7 @@ function App() {
   const [hover, setHover] = useState<number | null>(null)
   const [action, setAction] = useState(param.get('action') || '')
   const [step, setStep] = useState(0)
+  const [speed, setSpeed] = useState(1)
   const [playing, setPlaying] = useState(false)
   const [pins, setPins] = useState<string[]>(readPins)
   const [combo, setCombo] = useState(number('combo', 19, caps))
@@ -150,6 +151,17 @@ function App() {
       : current || frame
         ? stack(visible % 32 < 7 ? visible : base, visible)
         : active
+  const planes = useMemo(
+    () =>
+      three
+        ? layers.map((l, id) => ({
+            id,
+            name: l.name + (id >= 32 ? ' · Linux' : ' · macOS'),
+            keys: table[id].map((c) => c.tap),
+          }))
+        : [],
+    [three],
+  )
   const live = useLive(
     frame?.cells ?? positions.map((_, k) => resolve(shown, k)),
     table[base],
@@ -193,7 +205,7 @@ function App() {
     if (three) {
       q.set('model', '3d')
       const previous = new URLSearchParams(location.search)
-      for (const field of ['camera', 'rests', 'explode']) {
+      for (const field of ['camera', 'rests', 'explode', 'hands', 'follow']) {
         const value = previous.get(field)
         if (value) q.set(field, value)
       }
@@ -214,9 +226,9 @@ function App() {
       setPlaying(false)
       return
     }
-    const timer = setTimeout(() => setStep((n) => n + 1), 1500)
+    const timer = setTimeout(() => setStep((n) => n + 1), 1500 / speed)
     return () => clearTimeout(timer)
-  }, [step, playing, guide])
+  }, [step, playing, guide, speed])
   useEffect(() => {
     const activePointers = pointers.current
     function cancel() {
@@ -582,6 +594,11 @@ function App() {
                     base={base}
                     layer={visible}
                     active={shown}
+                    layerStack={planes}
+                    onLayerPick={(n) => {
+                      pickTool(null)
+                      open(n)
+                    }}
                     cells={frame?.cells}
                     layerName={frame?.layerName}
                     holds={holds}
@@ -681,6 +698,8 @@ function App() {
             {guide && (
               <Walkthrough
                 base={base}
+                speed={speed}
+                setSpeed={setSpeed}
                 g={guide}
                 i={step}
                 go={(i) => {

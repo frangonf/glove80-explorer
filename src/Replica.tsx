@@ -1,13 +1,32 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { RotateCcw, Orbit, Hand, Layers3, PanelBottom } from 'lucide-react'
+import {
+  RotateCcw,
+  Orbit,
+  Hand,
+  Layers3,
+  PanelBottom,
+  ChevronLeft,
+  ChevronRight,
+  ArrowLeft,
+} from 'lucide-react'
 import Board, { type Props } from './Board'
 import { layers, positions } from './model'
 import { faces } from './replica/key'
 import { angles, type Angle, createView } from './replica/view'
+import { ModelSettings } from './replica/Settings'
+import { defaults } from './replica/setup'
+import { pageFor, pageSize } from './replica/layerStack'
 import './replica.css'
 
 type ReplicaProps = Props & { dark?: boolean; zoom?: number; hand?: number }
-type Gesture = { key: number | null; x: number; y: number; drag: boolean; pan: boolean }
+type Gesture = {
+  layer: number | null
+  key: number | null
+  x: number
+  y: number
+  drag: boolean
+  pan: boolean
+}
 
 export default function Replica(props: ReplicaProps) {
   const { dark = false, zoom = 100, hand = 0, onPress, onRelease, onInspect, onHover } = props
@@ -26,7 +45,35 @@ export default function Replica(props: ReplicaProps) {
   const [pan, setPan] = useState(false)
   const [focus, setFocus] = useState(0)
   const visible = (k: number) => !hand || positions[k].id.startsWith(hand === 1 ? 'LH' : 'RH')
-  const labels = faces(props)
+  const [setup, setSetup] = useState(() => ({
+    ...defaults,
+    hands: initial.get('hands') === '1',
+    follow: initial.get('follow') === '1',
+  }))
+  const [requested, setPage] = useState<number | null>(null)
+  const layersAvailable = props.layerStack ?? []
+  const last = Math.max(0, Math.ceil(layersAvailable.length / pageSize) - 1)
+  const page = Math.min(requested ?? 0, last)
+  const stacking = requested !== null && !!layersAvailable.length
+  const sheets = stacking ? layersAvailable.slice(page * pageSize, page * pageSize + pageSize) : []
+  const labels = faces(props, setup)
+  const held = props.held ?? []
+  const selected = Array.from(new Set([...(props.selected ?? []), ...(props.chord ?? [])]))
+  const forceHands = !!props.hands
+  useLayoutEffect(() => {
+    if (forceHands) {
+      setExpanded(false)
+      setPage(null)
+      setAngle('Perspective')
+    }
+  }, [forceHands])
+  function selectLayer(id: number) {
+    setPage(null)
+    props.onLayerPick?.(id)
+  }
+  function stopFollowing() {
+    if (setup.follow) setSetup((s) => ({ ...s, follow: false }))
+  }
   const current = visible(focus) ? focus : positions.findIndex((_, k) => visible(k))
   useLayoutEffect(() => {
     const el = canvas.current
@@ -59,11 +106,26 @@ export default function Replica(props: ReplicaProps) {
   }, [unavailable])
   useLayoutEffect(() => {
     release.current = onRelease
-    camera.current?.update({ dark, zoom, hand, rests, expanded }, labels)
+    camera.current?.update(
+      {
+        ...setup,
+        hands: forceHands || setup.hands,
+        dark,
+        zoom,
+        hand,
+        rests,
+        expanded,
+        layer: props.layer,
+        selected,
+        held,
+        layers: sheets,
+      },
+      labels,
+    )
   })
   useLayoutEffect(() => {
-    if (angle !== 'Custom') camera.current?.orient(angle)
-  }, [angle])
+    if (angle !== 'Custom' && !stacking) camera.current?.orient(angle)
+  }, [angle, stacking])
   useLayoutEffect(() => {
     // Store only reproducible model presets, never an imported file or its title.
     const url = new URL(location.href)
@@ -74,8 +136,12 @@ export default function Replica(props: ReplicaProps) {
     else q.delete('rests')
     if (expanded) q.set('explode', '1')
     else q.delete('explode')
+    if (setup.hands) q.set('hands', '1')
+    else q.delete('hands')
+    if (setup.follow) q.set('follow', '1')
+    else q.delete('follow')
     if (url.href !== location.href) history.replaceState(null, '', url.href)
-  }, [angle, rests, expanded])
+  }, [angle, rests, expanded, setup.hands, setup.follow])
   if (unavailable)
     return (
       <div
@@ -94,9 +160,11 @@ export default function Replica(props: ReplicaProps) {
   function start(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0 && e.button !== 1) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    const key = camera.current?.pick(e.clientX, e.clientY) ?? null
+    const key = stacking ? null : (camera.current?.pick(e.clientX, e.clientY) ?? null)
+    const layer = stacking ? (camera.current?.layerAt(e.clientX, e.clientY) ?? null) : null
     gestures.current.set(e.pointerId, {
       key,
+      layer,
       x: e.clientX,
       y: e.clientY,
       drag: false,
@@ -111,6 +179,12 @@ export default function Replica(props: ReplicaProps) {
     const gesture = gestures.current.get(e.pointerId)
     if (!gesture) {
       if (e.pointerType !== 'mouse') return
+      if (stacking) {
+        const id = camera.current?.layerAt(e.clientX, e.clientY) ?? null
+        camera.current?.highlight(id)
+        e.currentTarget.style.cursor = id === null ? 'grab' : 'pointer'
+        return
+      }
       const k = camera.current?.pick(e.clientX, e.clientY) ?? null
       hover(k)
       e.currentTarget.style.cursor = k === null ? 'grab' : 'pointer'
@@ -121,7 +195,10 @@ export default function Replica(props: ReplicaProps) {
     if (!gesture.drag) {
       if (Math.hypot(dx, dy) < 6) return
       gesture.drag = true
-      if (!gesture.pan) setAngle('Custom')
+      if (!stacking) {
+        if (!gesture.pan) setAngle('Custom')
+        stopFollowing()
+      }
       if (gesture.key !== null) {
         camera.current?.press(gesture.key, false)
         onRelease?.(e.pointerId, true)
@@ -138,6 +215,7 @@ export default function Replica(props: ReplicaProps) {
     gestures.current.delete(e.pointerId)
     if (!gesture) return
     e.currentTarget.style.cursor = 'grab'
+    if (!gesture.drag && !cancelled && gesture.layer !== null) selectLayer(gesture.layer)
     if (gesture.key !== null && !gesture.drag) {
       camera.current?.press(gesture.key, false)
       if (onPress) onRelease?.(e.pointerId, cancelled)
@@ -178,100 +256,182 @@ export default function Replica(props: ReplicaProps) {
         onPointerUp={(e) => stop(e)}
         onLostPointerCapture={(e) => stop(e, true)}
         onPointerCancel={(e) => stop(e, true)}
-        onPointerLeave={() => hover(null)}
+        onPointerLeave={() => {
+          hover(null)
+          camera.current?.highlight(null)
+        }}
       >
         <canvas ref={canvas} aria-hidden="true" />
         <div className="replica-keys" ref={buttons}>
-          {labels.map((face, k) => (
-            <button
-              key={k}
-              type="button"
-              data-pos={k}
-              hidden={!visible(k)}
-              aria-label={face.description}
-              aria-pressed={face.lit || face.held}
-              tabIndex={current === k ? 0 : -1}
-              onClick={(e) => {
-                if (!e.detail) onInspect?.(k)
-              }}
-              onFocus={(e) => {
-                setFocus(k)
-                if (e.currentTarget.matches(':focus-visible')) {
-                  if (angle === 'Underside') setAngle('Top')
-                  camera.current?.reveal(k)
-                  hover(k)
-                }
-              }}
-              onBlur={() => hover(null)}
-              onKeyDown={(e) => {
-                if (e.key.startsWith('Arrow')) {
-                  e.preventDefault()
-                  navigate(k, e.key)
-                }
-              }}
-            />
-          ))}
+          {stacking
+            ? sheets.map((l) => (
+                <button
+                  type="button"
+                  key={l.id}
+                  data-layer={l.id}
+                  aria-label={'Open layer ' + l.id + ' ' + l.name}
+                  aria-pressed={props.layer === l.id}
+                  onFocus={() => camera.current?.highlight(l.id)}
+                  onBlur={() => camera.current?.highlight(null)}
+                  onClick={(e) => {
+                    if (!e.detail) selectLayer(l.id)
+                  }}
+                />
+              ))
+            : labels.map((face, k) => (
+                <button
+                  key={k}
+                  type="button"
+                  data-pos={k}
+                  hidden={!visible(k)}
+                  aria-label={face.description}
+                  aria-pressed={face.lit || face.held}
+                  tabIndex={current === k ? 0 : -1}
+                  onClick={(e) => {
+                    if (!e.detail) onInspect?.(k)
+                  }}
+                  onFocus={(e) => {
+                    setFocus(k)
+                    if (e.currentTarget.matches(':focus-visible')) {
+                      if (angle === 'Underside') setAngle('Top')
+                      camera.current?.reveal(k)
+                      hover(k)
+                    }
+                  }}
+                  onBlur={() => hover(null)}
+                  onKeyDown={(e) => {
+                    if (e.key.startsWith('Arrow')) {
+                      e.preventDefault()
+                      navigate(k, e.key)
+                    }
+                  }}
+                />
+              ))}
         </div>
       </div>
-      <div className="replica-tools replica-model">
-        <button
-          type="button"
-          aria-label="Palm rests"
-          title="Palm rests"
-          aria-pressed={rests}
-          onClick={() => setRests(!rests)}
-        >
-          <PanelBottom />
-          <span>Palm rests</span>
-        </button>
-        <button
-          type="button"
-          aria-label="Exploded view"
-          title="Exploded view"
-          aria-pressed={expanded}
-          onClick={() => {
-            setExpanded(!expanded)
-            setAngle('Perspective')
-          }}
-        >
-          <Layers3 />
-          <span>Explode</span>
-        </button>
-      </div>
-      <div className="replica-tools">
-        <select
-          aria-label="Camera angle"
-          value={angle}
-          onChange={(e) => setAngle(e.target.value as Angle)}
-        >
-          {angle === 'Custom' && <option disabled>Custom</option>}
-          {angles.map((a) => (
-            <option key={a}>{a}</option>
-          ))}
-        </select>
-        <button
-          type="button"
-          aria-label="Orbit or Pan camera"
-          aria-pressed={pan}
-          title={pan ? 'Drag to pan. Click to orbit' : 'Drag to orbit. Click to pan or hold Shift'}
-          onClick={() => setPan(!pan)}
-        >
-          {pan ? <Hand /> : <Orbit />}
-          <span>{pan ? 'Pan' : 'Orbit'}</span>
-        </button>
-        <button
-          type="button"
-          aria-label="Reset camera"
-          title="Reset camera"
-          onClick={() => {
-            setPan(false)
-            camera.current?.orient('Perspective')
-            setAngle('Perspective')
-          }}
-        >
-          <RotateCcw />
-        </button>
-      </div>
+      {stacking ? (
+        <div className="replica-tools replica-pager">
+          <button type="button" aria-label="Back to keyboard" onClick={() => setPage(null)}>
+            <ArrowLeft />
+            Keyboard
+          </button>
+          <button
+            type="button"
+            aria-label="Previous layers"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+          >
+            <ChevronLeft />
+          </button>
+          <select aria-label="Layer stack page" value={page} onChange={(e) => setPage(+e.target.value)}>
+            {Array.from({ length: last + 1 }, (_, i) => (
+              <option key={i} value={i}>
+                {i * pageSize + 1}–{Math.min((i + 1) * pageSize, layersAvailable.length)} of{' '}
+                {layersAvailable.length}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            aria-label="Next layers"
+            disabled={page === last}
+            onClick={() => setPage(page + 1)}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="replica-tools replica-model">
+            <button
+              type="button"
+              aria-label="Palm rests"
+              title="Palm rests"
+              aria-pressed={rests}
+              onClick={() => setRests(!rests)}
+            >
+              <PanelBottom />
+              <span>Palm rests</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Exploded view"
+              title="Exploded view"
+              aria-pressed={expanded}
+              onClick={() => {
+                setExpanded(!expanded)
+                setAngle('Perspective')
+              }}
+            >
+              <Layers3 />
+              <span>Explode</span>
+            </button>
+            <ModelSettings
+              value={setup}
+              forcedHands={forceHands}
+              change={(s) => {
+                setSetup(s)
+                if (s.hands && !setup.hands && expanded) setExpanded(false)
+                if (s.follow && !setup.follow) {
+                  setPan(false)
+                  setAngle('Perspective')
+                  camera.current?.orient('Perspective')
+                }
+              }}
+              layerCount={layersAvailable.length}
+              showStack={
+                props.onLayerPick && layersAvailable.length
+                  ? () => {
+                      setExpanded(false)
+                      setPan(false)
+                      setAngle('Perspective')
+                      setPage(pageFor(layersAvailable, props.layer))
+                      hover(null)
+                    }
+                  : undefined
+              }
+            />
+          </div>
+          <div className="replica-tools">
+            <select
+              aria-label="Camera angle"
+              value={angle}
+              onChange={(e) => {
+                stopFollowing()
+                setAngle(e.target.value as Angle)
+              }}
+            >
+              {angle === 'Custom' && <option disabled>Custom</option>}
+              {angles.map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              aria-label="Orbit or Pan camera"
+              aria-pressed={pan}
+              title={pan ? 'Drag to pan. Click to orbit' : 'Drag to orbit. Click to pan or hold Shift'}
+              onClick={() => setPan(!pan)}
+            >
+              {pan ? <Hand /> : <Orbit />}
+              <span>{pan ? 'Pan' : 'Orbit'}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Reset camera"
+              title="Reset camera"
+              onClick={() => {
+                setPan(false)
+                stopFollowing()
+                camera.current?.orient('Perspective')
+                setAngle('Perspective')
+              }}
+            >
+              <RotateCcw />
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }
