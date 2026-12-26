@@ -14,6 +14,7 @@ import {
   Search,
   Upload,
 } from 'lucide-react'
+import { catalog } from '../gallery/catalog'
 import ImportDialog from '../ImportDialog'
 import type { ImportedLayout } from '../importTypes'
 import { layerId } from '../model'
@@ -39,6 +40,7 @@ function InputSide({
   choose: (layout: ImportedLayout) => void
 }) {
   const name = sideName(side)
+  const gallery = catalog.findIndex((entry) => entry.layout === value)
   return (
     <div className="atlas-file">
       <FileCode2 size={17} />
@@ -48,17 +50,35 @@ function InputSide({
         </small>
         <select
           aria-label={name + ' layout'}
-          value={value === current ? 'current' : value === previous ? 'previous' : 'local'}
+          value={
+            value === current
+              ? 'current'
+              : value === previous
+                ? 'previous'
+                : gallery >= 0
+                  ? 'gallery-' + gallery
+                  : 'local'
+          }
           onChange={(e) => {
             const choice = e.target.value
             if (choice === 'open') load()
+            if (choice.startsWith('gallery-')) choose(catalog[Number(choice.slice(8))].layout)
             if (choice === 'current') choose(current)
             if (choice === 'previous' && previous) choose(previous)
           }}
         >
           {previous && <option value="previous">{previous.name}</option>}
           <option value="current">{current.name}</option>
-          {value !== previous && value !== current && <option value="local">{value.name}</option>}
+          <optgroup label="Gallery">
+            {catalog.map(({ layout }, i) => (
+              <option value={'gallery-' + i} key={layout.name}>
+                {layout.name}
+              </option>
+            ))}
+          </optgroup>
+          {value !== previous && value !== current && gallery < 0 && (
+            <option value="local">{value.name}</option>
+          )}
           <option value="open">Import local file…</option>
         </select>
       </label>
@@ -418,6 +438,11 @@ export function History({ onFrame, base, layer }: AtlasProps) {
           load={() => setImporting('after')}
         />
       </div>
+      {[...new Set([...pair.before.warnings, ...pair.after.warnings])].map((warning) => (
+        <p className="atlas-caption" key={warning}>
+          {warning}
+        </p>
+      ))}
       {example && (
         <p className="atlas-caption">
           The QWERTY layers exchanged equals and grave on both systems. The 76783550 bindings are

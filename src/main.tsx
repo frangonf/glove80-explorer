@@ -54,6 +54,7 @@ import { Embed, OpenExplorer, embedded, shareUrl } from './Embed'
 import { Tools, tools, type Tool, type Frame } from './Tools'
 import type { SimulatorRef } from './sim/Simulator'
 const GuideExport = lazy(() => import('./export/GuideExport').then((m) => ({ default: m.GuideExport })))
+const Gallery = lazy(() => import('./gallery/Gallery').then((m) => ({ default: m.Gallery })))
 const Study = lazy(() => import('./study/Study').then((m) => ({ default: m.Study })))
 const Atlas = lazy(() => import('./atlas/Atlas').then((m) => ({ default: m.Atlas })))
 const Simulator = lazy(() => import('./sim/Simulator').then((m) => ({ default: m.Simulator })))
@@ -172,7 +173,7 @@ function App() {
   const live = useLive(
     frame?.cells ?? positions.map((_, k) => resolve(shown, k)),
     table[base],
-    embedded || !!local || importing || help || view === 3,
+    embedded || !!local || importing || help || view === 3 || tool === 'gallery',
     tool === 'practice' ? attemptKey : undefined,
   )
   const chord = view === 1 ? combos[combo] : undefined
@@ -418,18 +419,17 @@ function App() {
                   : three
                     ? 'Drag to orbit · Select a key to inspect'
                     : 'Click a key to inspect · Hold to preview layers'))
+  function showLayout(layout: ImportedLayout, gallery = false) {
+    setImporting(false)
+    setSerial((s) => s + 1)
+    setTool(gallery ? 'gallery' : null)
+    setFrame(null)
+    setLocal(layout)
+    setPlaying(false)
+    window.scrollTo(0, 0)
+  }
   const importBox = importing ? (
-    <ImportDialog
-      close={() => setImporting(false)}
-      done={(layout) => {
-        setImporting(false)
-        setSerial((s) => s + 1)
-        setTool(null)
-        setFrame(null)
-        setLocal(layout)
-        setPlaying(false)
-      }}
-    />
+    <ImportDialog close={() => setImporting(false)} done={(layout) => showLayout(layout)} />
   ) : null
   if (local)
     return (
@@ -437,6 +437,7 @@ function App() {
         <Imported
           key={serial}
           data={local}
+          gallery={tool === 'gallery'}
           dark={dark}
           theme={() => setDark(!dark)}
           three={three}
@@ -520,12 +521,16 @@ function App() {
         </div>
         {!embedded && view !== 3 && (
           <div className="workbar">
-            {live.control}
+            {tool === 'gallery' ? <span style={{ flex: 1 }} /> : live.control}
             {!tool && view === 0 && <Embed />}
             <Tools value={tool} choose={pickTool} />
           </div>
         )}
-        {view === 3 ? (
+        {tool === 'gallery' ? (
+          <Suspense fallback={<div className="tool-loading">Loading layouts…</div>}>
+            <Gallery onOpen={(layout) => showLayout(layout, true)} />
+          </Suspense>
+        ) : view === 3 ? (
           <Print
             base={base}
             layer={layer}
