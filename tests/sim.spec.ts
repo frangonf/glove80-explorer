@@ -1,0 +1,18 @@
+import { test, expect } from '@playwright/test'
+test('pin a thumb, tap copy and rewind virtual output', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Tools', exact: true }).click()
+  await page.getByRole('button', { name: 'Simulate', exact: true }).click()
+  await page.getByRole('button', { name: 'Hold next key' }).click()
+  const key = (n: number) => page.locator('.stage [data-pos="' + n + '"]')
+  await key(69).click()
+  await expect(key(39)).toHaveText('⌘C')
+  await key(39).click()
+  await expect(page.locator('.sim code')).toContainText('⌘C')
+  await page.getByRole('button', { name: 'Release held keys' }).click()
+  await expect(key(39)).toHaveText('G')
+  await page.getByLabel('Event timeline').press('Home')
+  await expect(page.locator('.sim code')).toHaveText('·')
+  await page.getByRole('button', { name: 'Close tool' }).click()
+  await expect(page.getByText('Quick guides')).toBeVisible()
+})

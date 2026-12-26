@@ -1,0 +1,51 @@
+.sim.panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.sim-line,
+.sim-banks {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.sim-line h2 {
+  margin-right: auto;
+}
+.sim-line button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.sim-banks > div {
+  flex: 1 1 190px;
+  background: var(--sub);
+  padding: 12px;
+  border-radius: 10px;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.sim-banks > div:last-child {
+  flex-grow: 2;
+}
+.sim-banks code {
+  background: transparent;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  max-height: 88px;
+  overflow: auto;
+}
+.sim input[type='range'] {
+  accent-color: var(--accent);
+  min-width: 70px;
+  flex: 1;
+}
+.sim p,
+.sim small {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.sim output {
+  font: 12px var(--mono);
+}
