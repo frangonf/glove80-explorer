@@ -84,7 +84,7 @@ Select **3D** and drag the board to orbit. Hold Shift while dragging or use the 
 - Use **Profile** with **Palm rests** to see how the finger rows curve.
 - Use **Rear** to see the ports or **Underside** to see the mounting points.
 - Choose **Explode** to [separate the caps, switches and chassis](exploded.jpg). Choose it again to reassemble them.
-- In **3D settings**, enable **Show hands** and **Follow active keys**, then play a guide. Choose **Close guide** and return to **Explore**. Enable **X-ray on hold** in **3D settings**, then hold a layer key to see the layer beneath it.
+- In **3D settings**, enable **Show hands** and **Follow active keys**, then play a guide to [see each reach](hands.png). Choose **Close guide** and return to **Explore**. Enable **X-ray on hold** in **3D settings**, then hold a layer key to see the layer beneath it.
 - Try **Tenting**, **Extra split**, **Switch color**, **Keycaps** and **RGB glow**. Choose **Layer stack** to page through up to three layers at a time. Select a sheet to open its layer.
 - Use **Reset camera** to return to **Perspective**. Reset magnification separately with the percentage button.
 
