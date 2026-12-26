@@ -1,0 +1,366 @@
+.print-layout {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: clamp(12px, 2vw, 32px);
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 36px);
+  align-items: start;
+  color: var(--ink);
+  overflow: auto;
+  max-height: 100%;
+}
+
+.print-options {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.print-options :is(label, legend) {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0;
+}
+.print-options fieldset {
+  border: none;
+  padding: 0;
+  margin: 8px 0 0;
+  min-width: 0;
+}
+.print-options legend {
+  margin-bottom: 8px;
+}
+.print-options fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  font-weight: 480;
+  cursor: pointer;
+}
+.print-options label:has(:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+.print-options input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.print-options small {
+  margin-left: auto;
+  color: var(--muted);
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+}
+.print-options p,
+.print-empty {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.55;
+}
+.print-picker {
+  position: relative;
+}
+.print-picker svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.print-picker select,
+.print-sizes,
+.print-layout button {
+  appearance: none;
+  font: inherit;
+  font-weight: 540;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.print-picker select {
+  padding: 0 36px 0 12px;
+  width: 100%;
+}
+.print-sizes {
+  display: flex;
+  padding: 3px;
+  cursor: default;
+}
+.print-sizes button {
+  flex: 1;
+  border: none;
+  min-height: 34px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.print-sizes [aria-pressed='true'],
+.print-layout button:hover:not(:disabled) {
+  background: var(--soft);
+  color: var(--accent);
+}
+.print-layout .print-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: white;
+  background: var(--accent);
+  border: none;
+}
+.print-layout .print-action:hover:not(:disabled) {
+  color: white;
+  background: var(--accent);
+  filter: brightness(0.92);
+}
+.print-action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.print-layout .print-remove {
+  border: none;
+  min-height: 32px;
+  width: 32px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+}
+.print-layout :is(select, button, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.print-sheet {
+  background: white;
+  color: #232332;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 24px #22223108;
+  padding: clamp(16px, 3vw, 40px);
+  line-height: 1.45;
+  font-size: 13px;
+  min-width: 0;
+}
+.print-sheet :is(h1, h2, h3, p) {
+  margin: 0;
+  color: inherit;
+  line-height: 1.35;
+}
+.print-sheet :is(code, th[scope='row'], small) {
+  font:
+    0.92em 'IBM Plex Mono',
+    monospace;
+}
+.print-heading,
+.print-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.85em;
+}
+.print-sheet span,
+.print-foot,
+.print-guide p {
+  color: #565668;
+}
+.print-sheet h1 {
+  font-size: 2em;
+  letter-spacing: -0.04em;
+}
+.print-sheet h2 {
+  font-size: 1.22em;
+  letter-spacing: -0.02em;
+  break-after: avoid;
+}
+.print-sheet h3 {
+  font-size: 1.1em;
+}
+.print-title {
+  border-bottom: 2px solid #232332;
+  padding-bottom: 0.7em;
+}
+.print-title code {
+  font-size: 1.1em;
+  color: #5339c5;
+}
+.print-title span {
+  margin-left: auto;
+  font-weight: 540;
+}
+.print-diagram {
+  margin: 1em 0;
+  break-inside: avoid;
+}
+.print-diagram .board {
+  filter: none;
+}
+.print-diagram p {
+  color: #565668;
+  font-size: 0.92em;
+  text-align: center;
+  margin-top: 0.55em;
+}
+.print-combos,
+.print-guides {
+  margin-top: 1.5em;
+}
+.print-combos {
+  break-inside: avoid;
+}
+.print-combos table {
+  margin-top: 0.7em;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+.print-combos :is(td, th) {
+  padding: 0.4em 0.6em;
+  border-bottom: 1px solid #e2e2eb;
+  overflow-wrap: anywhere;
+}
+.print-combos thead th {
+  background: #f1eeff;
+  color: #463290;
+  font-size: 0.94em;
+}
+.print-guide {
+  break-inside: avoid;
+  padding: 0.75em 0;
+  margin-top: 0.5em;
+  border-top: 1px solid #d5d5e0;
+}
+.print-guide ol {
+  margin: 0.3em 0 0.45em;
+  padding-left: 1.6em;
+}
+.print-guide li {
+  padding: 0.16em 0;
+}
+.print-guide li::marker {
+  color: #565668;
+}
+.print-guide small {
+  float: right;
+  margin-left: 1em;
+  color: #5339c5;
+}
+.print-guide li::after {
+  display: block;
+  clear: both;
+  content: '';
+}
+.print-foot {
+  justify-content: space-between;
+  margin-top: 1.1em;
+  padding-top: 0.7em;
+  font-size: 0.9em;
+  border-top: 1px solid #d5d5e0;
+}
+
+@media screen and (max-width: 820px) {
+  .print-layout {
+    grid-template-columns: 1fr;
+  }
+  .print-options {
+    position: static;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .print-options > label,
+  .print-picker,
+  .print-options p,
+  .print-options fieldset:first-of-type {
+    grid-column: 1/-1;
+  }
+  .print-options fieldset {
+    margin: 0;
+  }
+  .print-options fieldset:first-of-type {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  .print-options fieldset:first-of-type legend {
+    margin: 0;
+  }
+  .print-action {
+    align-self: end;
+  }
+}
+@media screen and (max-width: 580px) {
+  .print-layout .print-action {
+    font-size: 13px;
+  }
+  .print-guide small {
+    float: none;
+    display: block;
+    margin: 0;
+  }
+  .print-title span {
+    margin: 0;
+    width: 100%;
+  }
+  .print-sheet {
+    font-size: 12px;
+  }
+}
+
+@media print {
+  html:has(.print-layout),
+  body:has(.print-layout),
+  #root:has(.print-layout),
+  main:has(.print-layout),
+  .print-layout,
+  .print-sheet {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: white !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #root:has(.print-layout) > :not(main),
+  main:has(.print-layout) > .toolbar,
+  .print-options,
+  .print-sheet .print-remove {
+    display: none !important;
+  }
+  .print-sheet {
+    font-size: 9pt;
+    line-height: 1.3;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .print-combos :is(td, th) {
+    padding: 0.15em 0.5em;
+  }
+  .print-diagram,
+  .print-combos,
+  .print-guides {
+    margin: 0.8em 0;
+  }
+  .print-guide {
+    padding: 0.45em 0;
+  }
+  .print-sheet .print-title {
+    break-after: avoid;
+  }
+  .print-foot {
+    break-before: avoid;
+    margin-top: 0.55em;
+  }
+}

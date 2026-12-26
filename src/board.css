@@ -1,0 +1,45 @@
+.board {
+  display: block;
+  width: 100%;
+  user-select: none;
+  overflow: visible;
+  filter: drop-shadow(0 3px 2px #10142b26) drop-shadow(0 12px 12px #11142826);
+  -webkit-tap-highlight-color: transparent;
+}
+.cap[role='button'] {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+.cap[role='button'] .travel {
+  transition: transform 0.1s;
+}
+.cap text {
+  letter-spacing: -0.03em;
+  pointer-events: none;
+}
+.cap .focus {
+  stroke: none;
+}
+.cap:focus-visible .focus {
+  stroke: #0095ea;
+}
+.cap.unchanged {
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .cap[role='button']:hover .travel {
+    transform: translateY(-3px);
+  }
+  .cap[role='button']:hover .focus {
+    stroke: #8b7afb;
+  }
+  .cap.unchanged:hover {
+    opacity: 1;
+  }
+}
+.cap.lit .travel,
+.cap.held .travel,
+.cap[role='button']:active .travel {
+  transform: translateY(3px) scale(0.97);
+}

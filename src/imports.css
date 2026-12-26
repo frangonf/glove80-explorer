@@ -1,0 +1,362 @@
+.dimension {
+  display: flex;
+  padding: 4px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  height: 48px;
+}
+.dimension button {
+  color: var(--muted);
+  gap: 7px;
+  min-width: 69px;
+  padding-inline: 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+.dimension [aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 4px #1917371c;
+  border-color: var(--line);
+}
+.dimension button[aria-pressed='true']:last-child {
+  color: var(--accent);
+}
+.spatial.canvas {
+  padding: 0;
+  overflow: hidden;
+}
+.loading-model {
+  display: grid;
+  place-items: center;
+  min-height: 42vh;
+  color: var(--muted);
+}
+.import-trigger {
+  border: 1px solid var(--line);
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-right: 8px;
+}
+.import-dialog {
+  width: min(510px, 94vw);
+  padding: 25px;
+  overflow-wrap: anywhere;
+}
+.import-dialog .row > svg {
+  color: var(--accent);
+}
+.import-dialog a {
+  display: inline;
+  color: var(--accent);
+}
+.import-dialog [role='alert'] {
+  color: var(--ink);
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 12px;
+}
+.import-tabs,
+.file-actions,
+.choose-root {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.import-tabs {
+  border-bottom: 1px solid var(--line);
+  margin: 14px 0;
+}
+.import-tabs button {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+}
+.import-tabs [aria-pressed='true'] {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+.import-dialog .drop {
+  border: 1px dashed var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+  width: 100%;
+  padding: 36px 0;
+  display: grid;
+  justify-items: center;
+  border-radius: 14px;
+}
+.drop[data-over='true'],
+.drop:hover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.drop strong {
+  font-weight: 620;
+  font-size: 15px;
+}
+.drop svg {
+  margin-bottom: 4px;
+}
+.drop > * {
+  pointer-events: none;
+}
+.file-actions {
+  justify-content: space-between;
+  padding: 18px 0 10px;
+  font-size: 13px;
+}
+.file-actions button:last-child {
+  color: var(--accent);
+}
+.choose-root {
+  margin-top: 14px;
+}
+.choose-root label {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  flex: 1;
+}
+.choose-root select {
+  max-width: 100%;
+  padding: 9px;
+}
+.import-dialog textarea {
+  display: block;
+  width: 100%;
+  height: 180px;
+  resize: vertical;
+  font: 13px var(--mono);
+  margin: 16px 0;
+  padding: 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.local {
+  padding-bottom: 32px;
+  overflow-wrap: anywhere;
+}
+.local-title {
+  margin-top: 24px;
+  flex-wrap: nowrap;
+}
+.local-title .icon {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+.local-title .secondary {
+  margin-left: auto;
+}
+.local-title small {
+  display: block;
+  margin-top: 3px;
+}
+.local .toolbar {
+  margin-top: 16px;
+}
+.local-picker {
+  max-width: 48%;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.local-picker select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: var(--surface);
+  appearance: none;
+  cursor: pointer;
+}
+.local-picker svg:last-child {
+  pointer-events: none;
+}
+.local .inspector .row {
+  margin-top: 12px;
+}
+.local .inspector .row:first-child {
+  margin: 0;
+}
+.local .inspector .secondary {
+  margin: 8px;
+}
+.local-note,
+.import-warnings {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 20px auto;
+}
+.import-warnings {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.import-warnings p {
+  margin-top: 5px;
+}
+.local .combo-list button > span {
+  min-width: 0;
+}
+.local .combo-list button > small {
+  flex-shrink: 0;
+}
+.local-paper {
+  display: none;
+}
+.results button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1110px) {
+  .import-trigger span {
+    display: none;
+  }
+  .import-trigger {
+    padding: 8px;
+    margin-right: 0;
+  }
+}
+@media (max-width: 800px) {
+  .dimension button {
+    min-width: 46px;
+  }
+  .dimension svg {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .toolbar .os,
+  .toolbar .dimension {
+    width: auto;
+    flex: 1;
+    height: 39px;
+  }
+  .toolbar .dimension {
+    flex: 0 0 32%;
+  }
+  .dimension button {
+    min-width: 0;
+    flex: 1;
+    padding: 0 7px;
+  }
+  .local .toolbar .dimension {
+    flex: 1;
+  }
+  .local .dimension svg {
+    display: block;
+  }
+  .import-dialog {
+    padding: 16px;
+  }
+  .file-actions button {
+    font-size: 12px;
+  }
+  .choose-root {
+    flex-wrap: wrap;
+  }
+  .local-title {
+    margin-top: 14px;
+  }
+  .local-title .secondary {
+    padding: 7px;
+  }
+  .local-title .icon {
+    display: none;
+  }
+  .local-picker {
+    max-width: 53%;
+  }
+}
+@media (max-width: 410px) {
+  .toolbar .os button {
+    padding-inline: 6px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .import-trigger {
+    padding: 6px;
+  }
+  .header-inner .icon {
+    width: 32px;
+  }
+  .header-inner .brand {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .local-picker select {
+    font-size: 12px;
+  }
+}
+@media print {
+  body:has(.local) header,
+  .local .stage,
+  .local .toolbar,
+  .local .inspector,
+  .local .import-warnings,
+  .local-title button,
+  .local-note {
+    display: none;
+  }
+  .local-paper {
+    display: block;
+  }
+  .local-paper .board {
+    filter: none;
+    max-width: 100%;
+    print-color-adjust: exact;
+  }
+  .local-paper h2 {
+    margin-block: 15px;
+  }
+  .local .combo-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .local .combo-list button {
+    break-inside: avoid;
+  }
+  body:has(.local) {
+    --ink: black;
+    --muted: #333;
+    --surface: white;
+    --bg: white;
+    --line: #ccc;
+    --accent: black;
+    color-scheme: light;
+  }
+}
+
+.local .focus-readout code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.local .inspector code {
+  display: block;
+  max-width: 100%;
+  margin-top: 5px;
+}
+.local .inspector .primary {
+  max-width: 100%;
+}
+.local .inspector .key-list button {
+  min-width: 0;
+  word-break: break-word;
+}
+@media (min-width: 801px) and (max-width: 930px) {
+  .header-inner .actions {
+    gap: 0;
+  }
+  .header-inner .icon {
+    width: 32px;
+  }
+  .header-inner nav {
+    gap: 0;
+  }
+}

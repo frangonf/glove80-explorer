@@ -1,0 +1,143 @@
+.replica {
+  position: relative;
+  width: 100%;
+  max-width: min(1350px, 124vh);
+  margin: auto;
+  aspect-ratio: 2.24;
+}
+.fullscreen .replica {
+  max-width: min(100%, 170vh);
+}
+.replica-stage,
+.replica-stage canvas,
+.replica-keys {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.replica-stage {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  overflow: clip;
+}
+.replica-keys {
+  pointer-events: none;
+}
+.replica-keys button {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  height: 12px;
+  width: 12px;
+  border: 0;
+  outline: none;
+  background: none;
+  pointer-events: auto;
+  cursor: inherit;
+}
+.replica-keys [hidden] {
+  display: none;
+}
+.replica-keys button:focus-visible {
+  outline: 3px solid #1770ed;
+  outline-offset: 8px;
+  border-radius: 2px;
+}
+.replica-tools {
+  position: absolute;
+  bottom: 2px;
+  right: 20px;
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+}
+.replica-tools button {
+  border-radius: 7px;
+  min-width: 30px;
+  height: 29px;
+  font-size: 12px;
+  gap: 5px;
+}
+.replica-tools button:has(span) {
+  padding-inline: 7px;
+}
+.replica-tools button:hover,
+.replica-tools button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.replica-tools svg {
+  height: 15px;
+  width: 15px;
+}
+.replica-fallback p {
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 12px;
+}
+@media (max-width: 720px) {
+  .replica {
+    aspect-ratio: 1.75;
+  }
+  .replica.hand-1,
+  .replica.hand-2 {
+    aspect-ratio: 0.96;
+  }
+  .replica-tools {
+    right: 7px;
+    bottom: 0;
+  }
+  .replica-tools span {
+    display: none;
+  }
+}
+.replica-model {
+  left: 20px;
+  right: auto;
+}
+@media (max-width: 950px) {
+  .replica-tools span {
+    display: none;
+  }
+  .replica-model {
+    left: 7px;
+  }
+}
+.replica-tools select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  padding-inline: 5px;
+  max-width: 110px;
+  font:
+    550 12px Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .replica-tools button:has(span) {
+    padding-inline: 3px;
+  }
+  .replica-tools select {
+    font-size: 11px;
+    max-width: 95px;
+  }
+  .replica {
+    aspect-ratio: 1.5;
+  }
+  .replica-stage {
+    height: calc(100% - 36px);
+  }
+  .replica.hand-1,
+  .replica.hand-2 {
+    aspect-ratio: 0.86;
+  }
+}
