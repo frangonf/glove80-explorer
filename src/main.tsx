@@ -53,6 +53,7 @@ import { useLive } from './live/Live'
 import { Tools, tools, type Tool, type Frame } from './Tools'
 import type { SimulatorRef } from './sim/Simulator'
 const Study = lazy(() => import('./study/Study').then((m) => ({ default: m.Study })))
+const Atlas = lazy(() => import('./atlas/Atlas').then((m) => ({ default: m.Atlas })))
 const Simulator = lazy(() => import('./sim/Simulator').then((m) => ({ default: m.Simulator })))
 
 const modes = ['Explore', 'Combos', 'Compare', 'Cheat sheet'] as const
@@ -245,14 +246,14 @@ function App() {
   }
   const open = useCallback(
     (n: number, k = -1) => {
-      setFrame(null)
+      if (n !== layer) setFrame(null)
       clear()
       if (n % 32 < 7) setBase(n)
       else if (Math.floor(n / 32) !== Math.floor(base / 32)) setBase(n >= 32 ? 32 : 0)
       setLayer(n)
       setKey(k)
     },
-    [base],
+    [base, layer],
   )
   function mode(i: number) {
     setTool(null)
@@ -661,6 +662,9 @@ function App() {
                 <Suspense fallback={<div className="tool-loading">Loading {tools[tool][0]}…</div>}>
                   {(tool === 'write' || tool === 'practice' || tool === 'analyze') && (
                     <Study mode={tool} base={base} onFrame={setFrame} {...attempt} />
+                  )}
+                  {(tool === 'graph' || tool === 'history') && (
+                    <Atlas mode={tool} base={base} layer={layer} onLayer={open} onFrame={setFrame} />
                   )}
                   {tool === 'simulate' && (
                     <Simulator
