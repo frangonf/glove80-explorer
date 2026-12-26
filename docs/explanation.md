@@ -47,6 +47,14 @@ A Glove80 decides which binding to send before the browser sees an event. In **P
 
 **Simulate** starts with known positions on the on-screen board. That makes a timeline possible. The [simulator](../src/sim/engine.ts) estimates layer holds, opposite-hand decisions, tap dances and sticky modifiers. It cannot run arbitrary custom behavior code. **Layer graph** follows recognized transitions without evaluating timing, so a displayed path can depend on additional conditions in the firmware.
 
+## Why the LEDs are simulated
+
+When you press a brightness key on the Glove80, the firmware updates the LED strips itself. The browser receives no keystroke that tells it the new brightness. You can press the same key on the on-screen board to see its effect. [Live keys](how-to.md) and the [LED simulator](how-to.md#simulate-the-leds) work independently.
+
+Each half has its own strip of 40 LEDs. The [lighting engine](../src/lighting/engine.ts) follows their wiring order, which is why Swirl begins at the thumbs on both halves. It calculates RGB values before the renderer brightens dim colors for the screen and simulates light spilling across the case. The visible glow depends on your display.
+
+In Layer mode, colors come from the firmware’s per-key tables. Sunaku’s [v42-rc6](https://github.com/sunaku/glove80-keymaps/blob/22489db99bcb5d643519402caeeff3d8db767a72/device.dtsi) and [v52](https://github.com/sunaku/glove80-keymaps/blob/7d8c0076308c5649614317fd8c6b53b800c46719/device.dtsi) gallery layouts include their own tables. A background color in a MoErgo JSON export describes how a key looks in the editor. It doesn’t tell the Explorer what the physical LED does.
+
 ## How close the 3D model is to the keyboard
 
 The [2D board](../src/Board.tsx) starts with the firmware’s key positions and rotation pivots, with extra space between the halves. The [3D model](../src/replica/geometry.ts) keeps those physical IDs and fits the finger rows and thumb keys to reconstructed surfaces. That shared identity lets a guide highlight the same switch in both views.

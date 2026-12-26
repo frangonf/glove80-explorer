@@ -124,6 +124,15 @@ export default function Replica(props: ReplicaProps) {
     )
   })
   useLayoutEffect(() => {
+    const view = camera.current
+    if (!view || unavailable || !props.ledFrame) return
+    const unsubscribe = props.ledFrame(view.illuminate)
+    return () => {
+      unsubscribe()
+      view.illuminate()
+    }
+  }, [props.ledFrame, unavailable])
+  useLayoutEffect(() => {
     if (angle !== 'Custom' && !stacking) camera.current?.orient(angle)
   }, [angle, stacking])
   useLayoutEffect(() => {
@@ -369,6 +378,8 @@ export default function Replica(props: ReplicaProps) {
             <ModelSettings
               value={setup}
               forcedHands={forceHands}
+              simulated={!!props.ledFrame}
+              onLighting={props.onLighting}
               change={(s) => {
                 setSetup(s)
                 if (s.hands && !setup.hands && expanded) setExpanded(false)

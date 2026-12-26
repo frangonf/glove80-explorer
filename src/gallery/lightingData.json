@@ -1,0 +1,152 @@
+{
+  "palette": {
+    "RED": "#FF0000",
+    "COR": "#FF7C4D",
+    "ORN": "#FF8000",
+    "GDN": "#D9A521",
+    "GOL": "#FFD900",
+    "YLW": "#FFFF00",
+    "CHU": "#80FF00",
+    "GRN": "#00FF00",
+    "SPG": "#00FF80",
+    "CYN": "#00FFFF",
+    "AZU": "#99F5FF",
+    "TEA": "#008080",
+    "TUR": "#476E6A",
+    "BLU": "#0000FF",
+    "PUR": "#7A00FF",
+    "MAJ": "#FF00FF",
+    "PNK": "#FF80BF",
+    "WHT": "#FFFFFF",
+    "BLK": "#000000",
+    "___": "#000000",
+    "DUG": "#00FF68",
+    "LAC": "#6B1FCE",
+    "FST": "#FFD900",
+    "SLO": "#FF80BF",
+    "FIN": "#FF7C4D",
+    "WRP": "#80FF00"
+  },
+  "shared": {
+    "Cursor": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ COR COR COR COR ___ ___ ___ ___ ___ ___ ___ ___ COR COR COR COR GDN GDN COR PUR PUR COR ___ YLW MAJ CYN GRN YLW GDN GDN AZU AZU AZU AZU YLW PNK SPG SPG SPG PUR GDN COR COR ___ SPG SPG SPG GDN AZU AZU AZU AZU PNK PNK PUR PUR PUR PUR RED ___ ___ SPG SPG SPG PUR PUR PUR PUR PNK",
+    "Emoji": "___ ___ ___ ___ ___ CYN ___ ___ CYN ___ ___ ___ ___ ___ ___ ___ ___ CYN ___ ___ CYN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ GDN PNK SPG AZU ___ CYN ___ ___ ___ ___ CYN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ CYN ___ ___ CYN ___ ___ ___ ___ ___ RED YLW ___ ___ ___ ___ ___ ___ CYN CYN ___ ___",
+    "World": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG AZU AZU AZU ___ ___ ___ CYN CYN ___ ___ AZU AZU AZU AZU AZU ___ ___ YLW GRN GRN YLW ___ AZU AZU SPG SPG AZU ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG SPG SPG SPG SPG ___ ___ ___ ___ ___ ___ RED ___ ___ ___ ___",
+    "Typing": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ RED ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ RED ___ ___ ___ ___",
+    "Gaming": "ORN ___ ___ ___ COR TEA TEA TEA TEA TEA ___ GDN GDN GDN GDN GDN TEA TEA TEA TEA TEA TEA ___ GDN GDN GDN GDN GDN ___ ___ ___ ___ ___ TEA ___ COR ___ AZU ___ ___ ___ ___ ___ ___ ___ ___ ___ YLW AZU AZU AZU RED YLW CYN ___ ORN AZU COR ___ ___ ___ ___ ___ ___ ___ GRN ___ ___ RED COR GRN COR AZU AZU AZU ___ ___ ___ ___ ___",
+    "Factory": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ RED ___ ___ ___ ___ ___ ___ ___ ___ ___ RED ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___"
+  },
+  "versions": [
+    {
+      "source": "https://github.com/sunaku/glove80-keymaps/blob/22489db99bcb5d643519402caeeff3d8db767a72/keymap.json",
+      "locks": {
+        "BSL": {
+          "lock": "scroll",
+          "off": "#6B1FCE",
+          "on": "#FF8000"
+        },
+        "BNL": {
+          "lock": "num",
+          "off": "#6B1FCE",
+          "on": "#FF8000"
+        },
+        "BCL": {
+          "lock": "caps",
+          "off": "#0000FF",
+          "on": "#FF8000"
+        },
+        "SSL": {
+          "lock": "scroll",
+          "off": "#000000",
+          "on": "#FF8000"
+        },
+        "SNL": {
+          "lock": "num",
+          "off": "#000000",
+          "on": "#FF8000"
+        },
+        "SCL": {
+          "lock": "caps",
+          "off": "#000000",
+          "on": "#FF8000"
+        }
+      },
+      "layers": {
+        "Enthium": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "LeftPinky": "___ MAJ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "LeftRingy": "___ ___ CYN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "LeftMiddy": "___ ___ ___ GRN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "LeftIndex": "___ ___ ___ ___ YLW ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "RightIndex": "___ ___ ___ ___ ___ YLW ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "RightMiddy": "___ ___ ___ ___ ___ ___ GRN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "RightRingy": "___ ___ ___ ___ ___ ___ ___ CYN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "RightPinky": "___ ___ ___ ___ ___ ___ ___ ___ MAJ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ RED ___ ___ ___ ___ ___ LAC ___ ___ ___ ___ LAC ___ ___ ___ ___ ___ RED ___ ___ ___ ___ LAC BSL BNL BCL BLU LAC LAC LAC ___ ___ ___ ___",
+        "Number": "___ ___ ___ ___ ___ GDN GDN GDN GDN GDN ___ COR COR COR COR ___ TEA SPG SPG SPG SPG SPG GDN COR COR COR COR GOL TEA GOL GOL GOL SPG SPG YLW MAJ CYN GRN YLW TEA TEA GOL GOL GOL SPG SPG TEA SPG SPG SPG PUR GDN ___ ___ ___ SPG SPG SPG TEA GOL GOL GOL SPG SPG ___ PUR PUR PUR PUR ___ RED ___ SPG SPG GOL SPG SPG SPG SPG SPG",
+        "Function": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ COR COR COR COR ___ AZU AZU AZU AZU AZU AZU ___ COR COR COR COR GDN GDN PNK PNK PNK PNK PNK YLW MAJ CYN GRN YLW GDN GDN PNK PNK PNK PNK PNK ___ SPG SPG SPG PUR GDN RED ___ ___ BLU AZU AZU GDN PNK PNK PNK PNK PNK ___ PUR PUR PUR PUR ___ ___ ___ BLU AZU AZU CHU CHU CHU CHU CHU",
+        "Symbol": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ PNK AZU AZU AZU CHU CHU ___ ___ ___ ___ ___ ___ AZU PUR AZU AZU CHU GDN PNK YLW GRN CYN MAJ ___ GDN GDN SPG BLU GDN GDN PNK COR COR COR COR ___ PUR SPG SPG SPG SPG GDN PUR GDN GDN ___ ___ ___ PNK COR COR COR COR ___ COR BLU PNK PNK BLU GDN GDN GDN ___ ___ RED ___ ___ ___ ___ ___",
+        "Mouse": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG AZU SPG ___ ___ YLW GRN CYN MAJ PUR ___ SPG AZU AZU AZU SPG SPG FST SLO FIN WRP GDN ___ SPG BLU BLU BLU SPG GDN PUR GDN BLU BLU BLU SPG SPG AZU SPG GDN GDN ___ WRP FIN SLO FST GDN GDN GDN ___ RED ___ AZU AZU AZU GDN GDN",
+        "MouseFast": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG FST SPG ___ ___ YLW GRN CYN MAJ PUR ___ SPG FST FST FST SPG SPG FST FST FST FST GDN ___ SPG BLU BLU BLU SPG GDN PUR GDN BLU BLU BLU SPG SPG FST SPG GDN GDN ___ FST FST FST FST GDN GDN GDN ___ RED ___ FST FST FST GDN GDN",
+        "MouseWarp": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG WRP SPG ___ ___ YLW GRN CYN MAJ PUR ___ SPG WRP WRP WRP SPG SPG WRP WRP WRP WRP GDN ___ SPG BLU BLU BLU SPG GDN PUR GDN BLU BLU BLU SPG SPG WRP SPG GDN GDN ___ WRP WRP WRP WRP GDN GDN GDN ___ RED ___ WRP WRP WRP GDN GDN",
+        "MouseSlow": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG SLO SPG ___ ___ YLW GRN CYN MAJ PUR ___ SPG SLO SLO SLO SPG SPG SLO SLO SLO SLO GDN ___ SPG BLU BLU BLU SPG GDN PUR GDN BLU BLU BLU SPG SPG SLO SPG GDN GDN ___ SLO SLO SLO SLO GDN GDN GDN ___ RED ___ SLO SLO SLO GDN GDN",
+        "MouseFine": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG FIN SPG ___ ___ YLW GRN CYN MAJ PUR ___ SPG FIN FIN FIN SPG SPG FIN FIN FIN FIN GDN ___ SPG BLU BLU BLU SPG GDN PUR GDN BLU BLU BLU SPG SPG FIN SPG GDN GDN ___ FIN FIN FIN FIN GDN GDN GDN ___ RED ___ FIN FIN FIN GDN GDN",
+        "System": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ BLU BLU COR COR YLW GRN CYN MAJ ___ ___ PNK AZU SPG GDN COR COR GDN SPG AZU PNK PUR ___ PNK AZU SPG GDN COR PUR PUR PUR ___ ___ RED COR GDN SPG AZU PNK PUR ___ ___ ___ ___ WHT SSL SNL SCL ___ BLU BLU WHT SSL SNL SCL PUR",
+        "Lower": "___ ___ ___ ___ ___ PNK SPG SPG SPG ___ ___ ___ ___ ___ ___ ___ PNK GOL GOL GOL SPG SPG ___ ___ ___ ___ ___ ___ SPG GOL GOL GOL SPG SPG CYN ___ ___ ___ ___ ___ SPG GOL GOL GOL PNK SPG RED ___ ___ ___ ___ ___ RED ___ ___ ___ ___ RED GOL GOL SPG SPG PNK RED ___ ___ ___ ___ RED RED RED ___ ___ RED RED RED ___ ___ ___ ___"
+      }
+    },
+    {
+      "source": "https://github.com/sunaku/glove80-keymaps/blob/7d8c0076308c5649614317fd8c6b53b800c46719/keymap.json",
+      "locks": {
+        "BSL": {
+          "lock": "scroll",
+          "off": "#6B1FCE",
+          "on": "#FFFFFF"
+        },
+        "BNL": {
+          "lock": "num",
+          "off": "#6B1FCE",
+          "on": "#FFFFFF"
+        },
+        "BCL": {
+          "lock": "caps",
+          "off": "#000000",
+          "on": "#FFFFFF"
+        },
+        "SSL": {
+          "lock": "scroll",
+          "off": "#000000",
+          "on": "#FFFFFF"
+        },
+        "SNL": {
+          "lock": "num",
+          "off": "#000000",
+          "on": "#FFFFFF"
+        },
+        "SCL": {
+          "lock": "caps",
+          "off": "#000000",
+          "on": "#FFFFFF"
+        }
+      },
+      "layers": {
+        "Enthium": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "macOS": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ GRN CYN MAJ YLW ___ ___ YLW MAJ CYN GRN ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW RED RED ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ RED RED",
+        "LeftPinky": "___ MAJ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "LeftRingy": "___ ___ CYN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "LeftMiddy": "___ ___ ___ GRN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "LeftIndex": "___ ___ ___ ___ YLW ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "RightIndex": "___ ___ ___ ___ ___ YLW ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "RightMiddy": "___ ___ ___ ___ ___ ___ GRN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "RightRingy": "___ ___ ___ ___ ___ ___ ___ CYN ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "RightPinky": "___ ___ ___ ___ ___ ___ ___ ___ MAJ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ MAJ CYN GRN YLW ___ ___ YLW GRN CYN MAJ ___ YLW ___ ___ ___ ___ ___ LAC COR ___ ___ COR LAC ___ ___ ___ ___ ___ YLW ___ ___ ___ ___ LAC BSL BNL BCL ___ LAC LAC LAC ___ ___ ___ ___",
+        "Number": "___ ___ ___ ___ ___ GDN GDN GDN GDN GDN ___ COR COR COR COR ___ TEA SPG SPG SPG SPG SPG ___ COR COR COR COR GOL TEA GOL GOL GOL SPG SPG YLW MAJ CYN GRN YLW TEA TEA GOL GOL GOL SPG SPG GDN SPG SPG SPG PUR GDN ___ ___ ___ SPG SPG SPG TEA GOL GOL GOL SPG SPG TEA PUR PUR PUR PUR ___ RED ___ SPG SPG GOL SPG SPG SPG SPG SPG",
+        "Function": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ COR COR COR COR ___ AZU AZU AZU AZU AZU AZU ___ COR COR COR COR GDN GDN PNK PNK PNK PNK PNK YLW MAJ CYN GRN YLW GDN GDN PNK PNK PNK PNK PNK ___ SPG SPG SPG PUR GDN RED ___ ___ AZU BLU BLU GDN PNK PNK PNK PNK PNK ___ PUR PUR PUR PUR ___ ___ ___ AZU AZU AZU CHU CHU CHU CHU CHU",
+        "Symbol": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ COR PNK AZU AZU CHU CHU ___ ___ ___ ___ ___ ___ PUR AZU AZU AZU AZU GDN CHU COR COR COR COR ___ GDN GDN SPG BLU GDN GDN CHU COR COR COR COR ___ PUR SPG SPG SPG SPG GDN PUR CHU GDN ___ ___ ___ CHU PNK PNK PNK PUR YLW COR BLU PNK PNK BLU GDN GDN GDN ___ ___ RED YLW GRN CYN MAJ ___",
+        "Mouse": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG AZU SPG ___ GDN GDN GDN GDN GDN ___ ___ SPG AZU AZU AZU SPG SPG FST WRP SLO PUR SPG ___ SPG SLO WRP FST SPG GDN PUR GDN BLU BLU BLU SPG AZU AZU AZU AZU SPG ___ ___ BLU BLU BLU GDN GDN GDN ___ RED ___ YLW GRN CYN MAJ ___",
+        "Mouse_fast": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG FST SPG ___ GDN GDN GDN GDN GDN ___ ___ SPG FST FST FST SPG SPG FST WRP SLO PUR GDN ___ SPG FST FST FST SPG GDN PUR GDN BLU BLU BLU SPG FST FST FST FST GDN ___ ___ BLU BLU BLU GDN GDN GDN ___ RED ___ YLW GRN CYN MAJ ___",
+        "Mouse_warp": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG WRP SPG ___ GDN GDN GDN GDN GDN ___ ___ SPG WRP WRP WRP SPG SPG FST WRP SLO PUR GDN ___ SPG WRP WRP WRP SPG GDN PUR GDN BLU BLU BLU SPG WRP WRP WRP WRP GDN ___ ___ BLU BLU BLU GDN GDN GDN ___ RED ___ YLW GRN CYN MAJ ___",
+        "Mouse_slow": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ SPG SLO SPG ___ GDN GDN GDN GDN GDN ___ ___ SPG SLO SLO SLO SPG SPG FST WRP SLO PUR GDN ___ SPG SLO SLO SLO SPG GDN PUR GDN BLU BLU BLU SPG SLO SLO SLO SLO GDN ___ ___ BLU BLU BLU GDN GDN GDN ___ RED ___ YLW GRN CYN MAJ PUR",
+        "System": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ PNK AZU SPG GDN COR COR GDN SPG AZU PNK ___ ___ PNK AZU SPG GDN COR COR GDN SPG AZU PNK ___ ___ ___ BLU BLU BLU COR PUR PUR PUR ___ ORN RED COR SSL SNL SCL PUR PUR ___ ___ ___ ___ ORN SSL SNL SCL BLU BLU BLU YLW GRN CYN MAJ PUR",
+        "Lower": "___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ GOL GOL GOL GOL GOL GOL GOL GOL GOL GOL ___ ___ MAJ CYN GRN YLW SPG SPG YLW GRN CYN MAJ ___ ___ SPG SPG SPG SPG SPG RED ___ BLU BLU ___ RED SPG PNK PNK SPG PNK ___ ___ ___ ___ ___ RED RED RED COR COR RED RED RED ___ ___ ___ ___"
+      }
+    }
+  ]
+}

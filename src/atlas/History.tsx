@@ -15,9 +15,10 @@ import {
   Upload,
 } from 'lucide-react'
 import { catalog } from '../gallery/catalog'
+import { galleryLighting } from '../gallery/lighting'
 import ImportDialog from '../ImportDialog'
 import type { ImportedLayout } from '../importTypes'
-import { layerId } from '../model'
+import { layerId, lightingMaps } from '../model'
 import type { AtlasProps } from './Atlas'
 import { compare, current, previous, previewRow, linksFor, pathsFrom, type Change } from './data'
 
@@ -214,6 +215,7 @@ function Changes({
       selected: keys,
       held: [],
       cells: previewRow(layout, layer),
+      lightingMaps: layout === current || layout === previous ? lightingMaps : galleryLighting(layout),
       layerName: sideName(shown) + ' · ' + name,
       status: `${sideName(shown)} · ${name} · ${step.name} · ${shown === 'before' ? step.oldValue : step.newValue}`,
     })

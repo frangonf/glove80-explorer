@@ -19,8 +19,11 @@ export function faces(p: Props, style: Setup = defaults) {
     const highlight = p.diff?.includes(k) || p.hint?.includes(k)
     const color = p.lights && (p.colors ?? rgb[p.layer])?.[k]
     const layout = color && /^#[0-9a-f]{6}$/i.test(color) && color !== '#000000' ? color : ''
-    const led =
-      style.glow === 'Aurora'
+    // Live RGB goes straight to the GPU. Keep it out of the printed
+    // legends and their texture cache, including on held and selected keys.
+    const led = p.ledFrame
+      ? ''
+      : style.glow === 'Aurora'
         ? '#' +
           new T.Color()
             .setHSL((positions[k].x / 24 + positions[k].y / 25 + 0.63) % 1, 0.89, 0.41)
@@ -143,6 +146,38 @@ function paint(ctx: CanvasRenderingContext2D, k: number, face: Face) {
   }
 }
 
+// The key geometry already stores the skirt's shading in vertex colors.
+// Let light through the skirt and rim without washing out the legends.
+function capLighting(material: T.MeshStandardMaterial, source: T.Color) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.skirtLight = { value: source }
+    shader.fragmentShader =
+      'uniform vec3 skirtLight;\n' +
+      shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+       float skirt = 1.0 - smoothstep(0.31, 0.99, vColor.r);
+       totalEmissiveRadiance += skirtLight * (0.76 * skirt);`,
+      )
+  }
+}
+
+// A white cap needs a subtractive tint as well as added light. Keep the
+// tint on the dish weaker over already colored interaction feedback.
+export function tintCap(material: T.MeshStandardMaterial, source: T.Color, face: Face, hover: boolean) {
+  const peak = Math.max(source.r, source.g, source.b)
+  const amount =
+    face.lit || face.held ? 0.17 : face.charcoal ? 0.2 : face.finish === 'Frosted' ? 0.55 : 0.41
+  material.color.setRGB(
+    1 - amount * (peak - source.r),
+    1 - amount * (peak - source.g),
+    1 - amount * (peak - source.b),
+  )
+  material.emissive.copy(source)
+  material.emissiveIntensity = face.lit || face.held ? 0.041 : face.charcoal ? 0.082 : 0.05
+  if (hover) material.emissive.addScalar(0.28)
+}
+
 export function buildKeys(geometry: T.BufferGeometry) {
   const haloGeometry = new T.PlaneGeometry(1.59, 1.59)
   haloGeometry.rotateX(-Math.PI / 2)
@@ -168,6 +203,8 @@ export function buildKeys(geometry: T.BufferGeometry) {
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 4
     const material = new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.49 })
+    const source = new T.Color(0)
+    capLighting(material, source)
     const cap = new T.Mesh(geometry, material)
     cap.castShadow = true
     cap.receiveShadow = true
@@ -232,6 +269,35 @@ export function buildKeys(geometry: T.BufferGeometry) {
     }
     let frosted = false
     let previous = ''
+    let current: Face | undefined
+    let hovered = false
+    let pressed = false
+    let signal: string | undefined
+    function lighting() {
+      if (!current) return
+      if (signal !== undefined) {
+        glow.visible = source.r + source.g + source.b > 0
+        glow.material.color.copy(source)
+        glow.material.opacity = 0.38
+        glow.position.y = 0.114
+        tintCap(material, source, current, hovered)
+        return
+      }
+      glow.visible = !!(current.led || hovered || pressed)
+      glow.material.color.set(pressed ? '#8f61ff' : hovered ? '#7563e6' : current.led || '#000000')
+      glow.material.opacity = 0.87
+      glow.position.y = 0.189
+      material.color.setScalar(1)
+      material.emissive.set(hovered ? '#483863' : current.led || '#000000')
+      material.emissiveIntensity = hovered ? 0.6 : 0.09
+    }
+    function illuminate(color?: string) {
+      if (color === signal) return false
+      signal = color
+      source.set(color ?? 0)
+      lighting()
+      return true
+    }
     function update(face: Face, hover: boolean, down: boolean, force: boolean) {
       const fingerprint = JSON.stringify(face)
       const redraw = force || previous !== fingerprint
@@ -245,15 +311,15 @@ export function buildKeys(geometry: T.BufferGeometry) {
         previous = fingerprint
       }
       const y = down || face.held || face.lit ? 0.113 : hover ? 0.258 : capRise
-      const changed = redraw || y !== cap.position.y
+      const changed = redraw || y !== cap.position.y || hover !== hovered || down !== pressed
       cap.position.y = y
-      glow.visible = !!(face.led || hover || down)
-      glow.material.color.set(down ? '#8f61ff' : hover ? '#7563e6' : face.led || '#000000')
-      material.emissive.set(hover ? '#483863' : face.led || '#000000')
-      material.emissiveIntensity = hover ? 0.6 : 0.09
+      current = face
+      hovered = hover
+      pressed = down
+      if (changed) lighting()
       return changed
     }
-    return { frame, cap, update, explode, xray, preserve, right: pose.right }
+    return { frame, cap, update, explode, xray, preserve, illuminate, source, right: pose.right }
   })
 }
 
@@ -294,5 +360,88 @@ export function switches(frames: T.Group[], parent: T.Group) {
     instances(slot, socket, 0.222, s * 0.135)
     instances(pin, brass, -0.24, s * 0.16, s * 0.071)
   }
-  return { moving, red }
+  return { moving, red, collar }
+}
+
+// Bake a four-light stencil into the real curved housing once. The input
+// coordinates are local to the half, so split, tent and orbit do not
+// require another bake. The underside receives no light from the LEDs.
+export function plateWeights(plate: T.BufferGeometry, centers: T.Vector3[]) {
+  const pos = plate.getAttribute('position')
+  const normal = plate.getAttribute('normal')
+  const ids = new Float32Array(pos.count * 4)
+  const weights = new Float32Array(ids.length)
+  const p = new T.Vector3()
+  for (let i = 0; i < pos.count; i++) {
+    const facing = T.MathUtils.clamp(normal.getY(i) * 1.7 + 0.13, 0, 1)
+    if (!facing) continue
+    p.fromBufferAttribute(pos, i)
+    const offset = i * 4
+    for (let k = 0; k < centers.length; k++) {
+      const falloff = 1 - centers[k].distanceToSquared(p)
+      if (falloff <= 0) continue
+      const energy = 0.46 * facing * falloff ** 2
+      let weakest = offset
+      for (let j = offset + 1; j < offset + 4; j++) if (weights[j] < weights[weakest]) weakest = j
+      if (energy <= weights[weakest]) continue
+      ids[weakest] = k
+      weights[weakest] = energy
+    }
+  }
+  plate.setAttribute('ledIndex', new T.BufferAttribute(ids, 4))
+  plate.setAttribute('ledWeight', new T.BufferAttribute(weights, 4))
+}
+
+// The plate and the instanced translucent switch housings share the same
+// 40 linear RGB values. Avoid 80 point lights or per-frame texture uploads.
+export function bankLighting(
+  side: T.Group,
+  collar: T.MeshStandardMaterial,
+  keys: ReturnType<typeof buildKeys>,
+) {
+  const plate = side.getObjectByName('plate') as T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>
+  // The right case starts as a mirrored clone, sharing the left geometry.
+  // Its LEDs are in firmware order, not left-to-right spatial order.
+  if (side.scale.x < 0) plate.geometry = plate.geometry.clone()
+  plate.material = plate.material.clone()
+  plateWeights(
+    plate.geometry,
+    keys.map(({ frame }) => {
+      const center = frame.position.clone()
+      center.x *= side.scale.x
+      return center
+    }),
+  )
+  const lights = keys.map((key) => key.source)
+  for (const material of [plate.material, collar]) {
+    const housing = material === collar
+    material.customProgramCacheKey = () => (housing ? 'switch-rgb' : 'plate-rgb')
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.ledBank = { value: lights }
+      const stencil = housing ? '' : 'attribute vec4 ledIndex; attribute vec4 ledWeight;'
+      const contribution = housing
+        ? 'ledBank[gl_InstanceID] * 0.58'
+        : `ledBank[int(ledIndex.x)] * ledWeight.x +
+         ledBank[int(ledIndex.y)] * ledWeight.y +
+         ledBank[int(ledIndex.z)] * ledWeight.z +
+         ledBank[int(ledIndex.w)] * ledWeight.w`
+      const varying = 'varying vec3 ledSpill;\n'
+      shader.vertexShader =
+        varying +
+        `uniform vec3 ledBank[${lights.length}];\n${stencil}\n` +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+           ledSpill = ${contribution};`,
+        )
+      shader.fragmentShader =
+        varying +
+        shader.fragmentShader.replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+         totalEmissiveRadiance += ledSpill;`,
+        )
+    }
+    material.needsUpdate = true
+  }
 }

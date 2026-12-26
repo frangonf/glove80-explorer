@@ -15,6 +15,8 @@ import {
   Upload,
   X,
 } from 'lucide-react'
+import { useLighting } from './lighting/Lighting'
+import type { LightingMaps } from './lighting/types'
 import { useLive } from './live/Live'
 import { Search } from './Controls'
 import { Scene, Dimension } from './Scene'
@@ -24,6 +26,7 @@ import { importedData, isMomentary } from './importModel'
 import type { ImportedLayout } from './importTypes'
 
 type Props = {
+  maps?: LightingMaps
   gallery: boolean
   data: ImportedLayout
   dark: boolean
@@ -37,6 +40,7 @@ type Props = {
 export default function Imported({
   data,
   gallery,
+  maps,
   dark,
   theme,
   three,
@@ -78,6 +82,7 @@ export default function Imported({
     [three, rows, data],
   )
   const live = useLive(cells, rows[0])
+  const leds = useLighting(maps, visible, [...path, visible])
   const palette = cells.map((c, k) => data.layers[c.layer].decorations?.[k]?.color ?? '#000000')
   const hasColors = palette.some((color) => color !== '#000000')
   const chord = combos[combo]
@@ -107,6 +112,7 @@ export default function Imported({
     else choose(r.layer!, r.key)
   }
   function inspect(k: number) {
+    leds.binding(cells[k].raw)
     setCombo(-1)
     setKey(key === k ? -1 : k)
   }
@@ -271,13 +277,19 @@ export default function Imported({
                 Hold labels
                 <span className="toggle" />
               </button>
+              {leds.trigger}
               {hasColors && (
                 <button
                   className="icon"
                   title="Editor colors"
                   aria-label="Editor colors"
-                  aria-pressed={colors}
-                  onClick={() => setColors(!colors)}
+                  aria-pressed={!leds.open && colors}
+                  onClick={() => {
+                    if (leds.open) {
+                      leds.hide()
+                      setColors(true)
+                    } else setColors(!colors)
+                  }}
                 >
                   <Palette />
                 </button>
@@ -293,6 +305,7 @@ export default function Imported({
               </button>
             </div>
           </div>
+          {leds.panel}
           <div className={three ? 'canvas spatial' : 'canvas'}>
             <div
               className={three ? 'model-wrap' : 'board-wrap hand-' + hand}
@@ -311,7 +324,9 @@ export default function Imported({
                 onLayerPick={(n) => choose(n)}
                 cells={cells}
                 colors={palette}
-                lights={colors}
+                lights={!leds.open && colors}
+                onLighting={leds.show}
+                ledFrame={leds.ledFrame}
                 holds={holds}
                 raw={raw}
                 held={hold ? [hold.k] : []}

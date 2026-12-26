@@ -472,8 +472,9 @@ export function Help({ close }: { close: () => void }) {
       </p>
       <h3>Read the keycaps</h3>
       <p>
-        Large text is the tap. Purple text is the hold. A dot marks inheritance, × means blocked.
-        Lighting previews configured colors with locks off. On Compare, dots also mark changed keys.
+        Large text is the tap. Purple text is the hold. A dot marks inheritance, × means blocked. Select
+        LEDs to simulate the keyboard lighting. Choose Solid to adjust hue or Layer to see each key’s
+        assigned color. On Compare, dots also mark changed keys.
       </p>
       <h3>Try your keyboard</h3>
       <p>

@@ -94,19 +94,29 @@ def read_combos(src, definitions, aliases):
 
 def read_rgb(src, aliases):
     palette = dict(re.findall(r"#define\s+(\w+_RGB)\s+0x([0-9a-fA-F]{6})", src))
-    # The first color of a lock-sensitive binding is its lock-off value.
+    # Keep both lock states. Layer LEDs use raw palette values before brightness scaling.
+    locks = {"cl": "caps", "sl": "scroll", "nl": "num"}
+    lock_colors = {key: (locks[kind], "#" + palette[color].upper()) for key, kind, color in
+                   re.findall(r"#define\s+(\w+)\s+&ug_(cl|sl|nl)\s+\w+_RGB\s+(\w+_RGB)", src)}
     colors = {key: "#" + palette[color].upper() for key, color in
               re.findall(r"#define\s+(\w+)\s+&ug\w*\s+(\w+_RGB)", src)}
     for key, target in re.findall(r"#define\s+(\w+)\s+(\w+)\s*$", src, re.M):
         if target in colors:
             colors[key] = colors[target]
-    rgb = {}
+            if target in lock_colors:
+                lock_colors[key] = lock_colors[target]
+    rgb, overrides = {}, {}
     for body, token in re.findall(r"bindings\s*=\s*<([^>]+)>;\s*layer-id\s*=\s*<(\w+)>", src):
         layer = int(token) if token.isdecimal() else aliases[token]
         check(layer not in rgb and len(body.split()) == 80, f"Invalid RGB map for {layer}")
-        rgb[layer] = [colors[key] for key in body.split()]
+        keys = body.split()
+        rgb[layer] = [colors[key] for key in keys]
+        changed = [dict(key=i, lock=lock_colors[key][0], color=lock_colors[key][1])
+                   for i, key in enumerate(keys) if key in lock_colors]
+        if changed:
+            overrides[layer] = changed
     check(len(rgb) == 25, f"Expected 25 configured lighting maps, got {len(rgb)}")
-    return dict(sorted(rgb.items()))
+    return dict(sorted(rgb.items())), dict(sorted(overrides.items()))
 
 
 def snapshot(repo):
@@ -128,13 +138,15 @@ def snapshot(repo):
         # Keep the first definition before any #ifndef fallback.
         aliases.setdefault(name, int(value))
     layers = read_layers(read, aliases)
+    rgb, overrides = read_rgb(read("includes/custom-nodes.dtsi"), aliases)
     return dict(
         revision=revision,
         positions=read_positions(read("glove80-layouts.dtsi"), read("glove80.dtsi"), aliases),
         layers=layers,
         aliases=read_key_aliases(definitions, layers[0]["name"]),
         combos=read_combos(read("includes/combos.dtsi"), definitions, aliases),
-        rgb=read_rgb(read("includes/custom-nodes.dtsi"), aliases),
+        rgb=rgb,
+        rgbOverrides=overrides,
     )
 
 

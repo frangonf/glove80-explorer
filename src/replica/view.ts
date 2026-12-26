@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { bodyFeet, capGeometry, caseAssembly, halfSpan, pitchMM } from './geometry'
-import { buildKeys, switches, type Face } from './key'
+import { bankLighting, buildKeys, switches, type Face } from './key'
 
 import { createHand } from './hands'
 import { createLayerStack, type LayoutLayer } from './layerStack'
@@ -94,6 +94,16 @@ export function createView(
     pending = 0,
     disposed = false
   let faces: Face[] = []
+  let simulated = false,
+    bankReady = false,
+    framing = true
+  function ambient() {
+    // At night reduce the studio fill, preserving the contrast of the LEDs.
+    const night = settings.dark && simulated
+    fill.intensity = night ? 0.61 : settings.dark ? 0.91 : 1.04
+    keyLight.intensity = night ? 1.19 : 1.96
+    rim.intensity = night ? 0.85 : 1.14
+  }
   let hover: number | null = null
   const pressed = new Set<number>()
   const pickables = () => keys.filter((key) => !settings.hand || settings.hand === 1 + Number(key.right))
@@ -114,6 +124,13 @@ export function createView(
   function draw() {
     pending = 0
     if (!width || !height || disposed) return
+    // An RGB-only frame changes uniforms. Leave camera fitting, key hit
+    // targets, DOM transforms and the cached shadow map untouched.
+    if (!framing) {
+      renderer.render(scene, camera)
+      return
+    }
+    framing = false
     const now = performance.now()
     const elapsed = now - lastFrame
     lastFrame = now
@@ -269,9 +286,40 @@ export function createView(
         'translate(' + ((pt.x + 1) * width) / 2 + 'px,' + ((1 - pt.y) * height) / 2 + 'px)'
     }
   }
+  function schedule() {
+    if (!pending && !disposed) pending = requestAnimationFrame(draw)
+  }
   function invalidate(shadows = false) {
     if (shadows) renderer.shadowMap.needsUpdate = true
-    if (!pending && !disposed) pending = requestAnimationFrame(draw)
+    framing = true
+    schedule()
+  }
+  function illuminate(colors?: string[]) {
+    if (disposed) return
+    if (colors && !bankReady) {
+      // Clone the mirrored side before adding the left side's attributes.
+      bankLighting(
+        right,
+        banks[1].collar,
+        keys.filter((key) => key.right),
+      )
+      bankLighting(
+        left,
+        banks[0].collar,
+        keys.filter((key) => !key.right),
+      )
+      bankReady = true
+    }
+    const enabled = colors !== undefined
+    let changed = simulated !== enabled
+    if (changed) {
+      simulated = enabled
+      ambient()
+    }
+    for (let k = 0; k < keys.length; k++) {
+      if (keys[k].illuminate(colors?.[k])) changed = true
+    }
+    if (changed && !settings.layers.length) schedule()
   }
   function refresh(force = false) {
     let changed = false
@@ -297,6 +345,7 @@ export function createView(
   })
   invalidate(true)
   return {
+    illuminate,
     update(next: Settings, newFaces: Face[]) {
       const stacking = !!next.layers.length
       const moving = settings.tent !== next.tent || settings.gap !== next.gap
@@ -370,10 +419,7 @@ export function createView(
         }
         invalidate()
       }
-      if (next.dark !== settings.dark) {
-        fill.intensity = next.dark ? 0.91 : 1.04
-        invalidate()
-      }
+      const themeChanged = next.dark !== settings.dark
       if (settings.expanded !== next.expanded && !stacking) {
         animating = true
         topDown = false
@@ -387,6 +433,10 @@ export function createView(
       halves[0].visible = !stacking && next.hand !== 2
       halves[1].visible = !stacking && next.hand !== 1
       settings = next
+      if (themeChanged) {
+        ambient()
+        invalidate()
+      }
       faces = newFaces
       aim()
       refresh()

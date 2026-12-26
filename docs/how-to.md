@@ -86,6 +86,20 @@ Select **3D** and drag the board to orbit. Hold Shift while dragging or use the 
 - Try **Tenting**, **Extra split**, **Switch color**, **Keycaps** and **RGB glow**. Choose **Layer stack** to page through up to three layers at a time. Select a sheet to open its layer.
 - Use **Reset camera** to return to **Perspective**. Reset magnification separately with the percentage button.
 
+## Simulate the LEDs
+
+1. Open **3D** and choose **LEDs** beside the lightbulb or **3D settings** → **Simulate LEDs**. On a phone, use the lightbulb. The first activation starts **Swirl** at 16% brightness. If you prefer reduced motion, press **Play LED animation** to start it.
+2. Select **Solid** to change the hue, then move **Saturation** and **Brightness**. Use the minus and plus buttons for the same increments as the keyboard. Use the power button to turn the light off and back on without losing your settings.
+3. Choose **Layer** on macOS QWERTY. Toggle **Caps** to see the left thumb indicator change. Hold Backspace to see Cursor’s LED map. Linux layers in this snapshot have no dedicated maps. Use **Swirl** or **Solid** to preview lighting there.
+4. Open **22 System** or **31 Magic**. Press the virtual **RGB**, **Bri+**, **Hue+** and **FX →** keys to drive the same controls. **Tools** → **Simulate** lets you replay those commands and rewind their settings.
+5. Tap either **RGB / Magic** key on QWERTY or choose **Magic status** for a ten-second example of the left half’s status display. It works even with LEDs off. Hold the key for 200 ms to reach the Magic layer instead. It uses example charge levels of 80% and 60% with USB active. Choose it again to dismiss it.
+
+![A simulated rainbow lights the Glove80 keycaps and switch housings in the 3D view.](leds.png)
+
+Try **Tools** → **Gallery** and open either of Sunaku’s layouts. Choose **LEDs** → **Layer** to see the LED definitions from that release. Exit the simulation to restore any editor background colors. The **RGB glow** presets in 3D settings are visual effects and pause while the simulation is open.
+
+Each setting affects this browser view. The app has no connection to the physical LEDs. See [LED modes and timing](reference.md#led-modes-and-timing) for the controls each effect uses.
+
 ## Share a guide or camera preset
 
 Open a built-in guide and select **Copy link**. For a camera preset, select the angle and copy the browser address. The link opens the guide at step one. Free rotation, pan and zoom are local to the current view.

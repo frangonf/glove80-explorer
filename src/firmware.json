@@ -8941,5 +8941,192 @@
       "#000000",
       "#000000"
     ]
+  },
+  "rgbOverrides": {
+    "0": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "8": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "9": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "10": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "11": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "12": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "13": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "14": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "15": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ],
+    "22": [
+      {
+        "key": 69,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 70,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 71,
+        "lock": "caps",
+        "color": "#FF8000"
+      },
+      {
+        "key": 76,
+        "lock": "scroll",
+        "color": "#FF8000"
+      },
+      {
+        "key": 77,
+        "lock": "num",
+        "color": "#FF8000"
+      },
+      {
+        "key": 78,
+        "lock": "caps",
+        "color": "#FF8000"
+      }
+    ]
   }
 }
