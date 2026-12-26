@@ -39,6 +39,14 @@ The [character indexer](../scripts/glyphs.py) follows World and Emoji modifier c
 
 Both OS stacks in this snapshot use Option plus hexadecimal digits for those sequences. A compatible input method, such as Unicode Hex Input on macOS, turns them into characters. Switching to the Linux preview changes the layer selection. It cannot change how the computer interprets the sequence.
 
+## What Live keys can observe
+
+A Glove80 decides which binding to send before the browser sees an event. In **Previous tab**, the keyboard can send Ctrl, Shift and Tab while keeping the Backspace hold and the Cursor layer change internal. A conventional keyboard can send the same three key events through a different gesture. The browser has no reliable way to recover that physical sequence.
+
+[KeyboardEvent.code](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code) describes the key reported to the computer. [KeyboardEvent.key](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key) reflects the host layout and modifiers. The [matcher](../src/live/match.ts) checks these against the displayed bindings, including modifier shortcuts. It keeps tied positions visible in amber. For example, Shift+9 and a key programmed to send a left parenthesis can look identical. When a label in a MoErgo export says “Work”, the matcher still uses its underlying binding.
+
+**Simulate** starts with known positions on the on-screen board. That makes a timeline possible. The [simulator](../src/sim/engine.ts) estimates layer holds, opposite-hand decisions, tap dances and sticky modifiers. It cannot run arbitrary custom behavior code. **Layer graph** follows recognized transitions without evaluating timing, so a displayed path can depend on additional conditions in the firmware.
+
 ## How close the 3D model is to the keyboard
 
 The [2D board](../src/Board.tsx) starts with the firmware’s key positions and rotation pivots, with extra space between the halves. The [3D model](../src/replica/geometry.ts) keeps those physical IDs and fits the finger rows and thumb keys to reconstructed surfaces. That shared identity lets a guide highlight the same switch in both views.

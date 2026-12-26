@@ -12,6 +12,9 @@
 | Combos                                              | Chord positions, layer scope and timing slider            | Parsed positions, layer scope and timeout                |
 | Operating systems                                   | macOS and Linux, including Compare                        | Layers in the file’s own order                           |
 | Printing                                            | Layer, active combos and pinned guides                    | Current layer diagram                                    |
+| Live keys                                           | Matches events to visible bindings, with base fallback    | Same, using parsed outputs behind editor labels          |
+| Practice, simulation and text playback              | Yes                                                       | Available on the bundled layout only                     |
+| Revisions                                           | Current snapshot and a verified historical example        | Compare two source files, snapshots or gallery entries   |
 | Source                                              | Revision-specific firmware links                          | Binding text in the inspector                            |
 
 The 3D view requires WebGL 2. If the context is unavailable or lost, the Explorer displays the interactive 2D board. The 3D camera menu offers **Perspective**, **Top**, **Profile**, **Rear** and **Underside**.
@@ -33,6 +36,25 @@ The 3D view requires WebGL 2. If the context is unavailable or lost, the Explore
 | `RH T5`                           | Right hand, thumb position 5                                             |
 
 Physical positions use the firmware’s zero-based order, 0 to 79. **Key positions** switches between legends and physical IDs. A key’s ID stays fixed when its binding changes.
+
+## Live keys and playback
+
+Live keys start enabled on the standalone keyboard. They ignore editable fields, open dialogs, composition events and background tabs. **Test keys** captures ordinary keys while its button has focus. Tab moves focus out and Escape ends the test. System and browser shortcuts can still run.
+
+| Display                | Interpretation                                                               |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| Purple                 | A direct match on the visible layout, or the next guided action              |
+| Amber and **possible** | Multiple candidates, an inferred hold, a tentative output or a base fallback |
+| **No matching key**    | The event reached this page and no supported binding matched                 |
+| No change              | The event might have been consumed before it reached the browser             |
+
+Releasing a key keeps its highlight for 145 ms. Losing focus clears active keys. A 15-second timeout clears keys whose release event never arrived. Only unique direct matches count during practice. The simulator replays on-screen presses and releases independently of live input.
+
+- **Write** accepts 100,000 UTF-16 code units. A missing character gets a skipped step. Playback speeds range from 0.25× to 4×.
+- **Analyze** accepts a UTF-8 sample file up to 1 MiB. Travel is measured in key pitches on the flat plan. Presses include modifiers and layer holds.
+- **Practice** groups results by OS and base. It shows the last 35 days and schedules reviews at intervals up to 60 days.
+- **3D settings** offers up to 20° of tenting and 160 mm of extra split. **Layer stack** shows up to three layers at a time. Hands and finger assignments are illustrative.
+- **Revisions** matches layers by index and combos by name. It compares binding strings and combo timeouts. Its historical example is available only while the bundled revision matches the verified changes.
 
 ## Bundled layer numbers
 
@@ -69,13 +91,20 @@ MouseFine, MouseSlow, MouseFast and MouseWarp preview speeds of 1/16×, 1/4×, 4
 
 Append one of these query strings to the site’s base URL. Layer and base numbers in URLs are relative to the selected OS. For Linux, add 32 to the URL layer number to get the firmware layer.
 
-| Query                              | Initial view                                |
-| ---------------------------------- | ------------------------------------------- |
-| `?action=previous-tab`             | Ctrl+Shift+Tab guide                        |
-| `?view=combos&combo=12`            | Left thumb Caps Word combo in this snapshot |
-| `?os=linux&layer=31`               | Linux Magic, firmware layer 63              |
-| `?view=compare&layer=16&key=39`    | Copy on Cursor at `LH C1R4`                 |
-| `?model=3d&camera=profile&rests=1` | Side profile with palm rests                |
-| `?model=3d&explode=1`              | Exploded keyboard                           |
+| Query                                            | Initial view                                          |
+| ------------------------------------------------ | ----------------------------------------------------- |
+| `?action=previous-tab`                           | Ctrl+Shift+Tab guide                                  |
+| `?view=combos&combo=12`                          | Left thumb Caps Word combo in this snapshot           |
+| `?os=linux&layer=31`                             | Linux Magic, firmware layer 63                        |
+| `?view=compare&layer=16&key=39`                  | Copy on Cursor at `LH C1R4`                           |
+| `?model=3d&camera=profile&rests=1`               | Side profile with palm rests                          |
+| `?model=3d&explode=1`                            | Exploded keyboard                                     |
+| `?model=3d&hands=1&follow=1&action=previous-tab` | Follow the active positions in 3D                     |
+| `?tool=write`, `?tool=practice`, `?tool=analyze` | Text playback, daily drills or effort comparison      |
+| `?tool=simulate`, `?tool=graph`, `?tool=history` | Gesture timeline, layer graph or revision comparison  |
+| `?tool=gallery`                                  | Four bundled example layouts                          |
+| `?embed=1&action=previous-tab`                   | Compact board with a guide and a link to the full app |
 
-The browser stores theme, hold-label preference and built-in pin IDs in local storage when available. Imported file contents stay in memory and disappear on close or reload. The clipboard receives the current URL when you choose **Copy link**. Source and help links open external sites.
+The browser stores theme, hold-label preference, built-in pin IDs and practice results locally when available. Practice saves gesture IDs, due dates, intervals, counts and timing totals. Live input has no keystroke history. Imported files, text samples and simulation traces stay in memory. Links contain view settings and built-in selections. **Copy link** and **Copy HTML** write to the clipboard. Source links open external sites.
+
+The production service worker caches a versioned list of published files under the site path. It excludes user files and query strings from the cache. Installation requires a secure context and browser support. An embedded board skips registration and live input.

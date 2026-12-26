@@ -10,7 +10,9 @@ The bundled layout is [Fran’s 64-layer ZMK setup](https://frangonf.com/blog/bu
 
 You can also open your own [MoErgo Layout Editor export](https://docs.moergo.com/layout-editor-guide/advanced-usage-export-import/) or ZMK source. The browser reads the files locally. You can explore either layout without connecting a keyboard or signing in.
 
-![The Glove80 in profile with the palm rests attached, showing the curved keywells and angled thumb clusters](docs/profile.jpg)
+Type with **Live keys** on to see the positions that match the browser’s key events. Amber means the match is uncertain. Open **Tools** to play a sentence, practice gestures, compare layouts or replay a layer change. A [production build](docs/maintaining.md#serve-a-static-build) can work offline after the first visit.
+
+![A translucent left thumb holds Backspace in the Previous tab guide, revealing the Cursor layer on the 3D board](docs/hands.png)
 
 ## Install
 
@@ -34,7 +36,9 @@ Open the local URL printed by [Vite](https://vite.dev/). Keep the terminal open 
 2. Select **Play** in **Previous tab**. Watch Backspace open Cursor, then watch the A and U positions change to Ctrl and Shift+Tab.
 3. Select **Replay** or click a numbered step to inspect it. Use **Pin to cheat sheet** to keep the instructions.
 
-To try a different keyboard layout, choose **Import** and **Try example**. You should see a four-layer keymap. Choose **Close** to return to Fran’s layout.
+For a second example, choose **Tools** → **Write**. Paste `¡Hola Fran! ¿Cuánto cuesta? 42€ 🚀` and select **Play**. Choose **3D settings** → **Show hands** in the 3D view to follow each reach.
+
+Choose **Tools** → **Gallery** for MoErgo’s default layout, two Glorious Engrammer releases and a QWERTY combo example. To try the file reader, choose **Import** → **Try example**. The four-layer sample opens in the same tab.
 
 ## Documentation
 
@@ -43,9 +47,10 @@ To try a different keyboard layout, choose **Import** and **Try example**. You s
 | Learn how to read a gesture                               | [Tutorial · Find the euro sign](docs/tutorial.md)                  |
 | Open your own keymap, compare shortcuts or print a guide  | [How-to guides · Use the Explorer](docs/how-to.md)                 |
 | Run tests, refresh the snapshot or serve the static build | [How-to guides · Maintain the project](docs/maintaining.md)        |
+| Deploy to Pages and review automated firmware updates     | [How-to guides · Publish and refresh](docs/automation.md)          |
 | Look up layer numbers, controls, links and import limits  | [Reference · Explorer behavior](docs/reference.md)                 |
 | Understand the two OS stacks and the 3D reconstruction    | [Explanation · How the layout and model work](docs/explanation.md) |
 
 ## License and credits
 
-Glove80 Explorer is released under the [MIT License](LICENSE). The [third-party notices](public/THIRD_PARTY_NOTICES.txt) cover the bundled keymap material, fonts, icons and runtime libraries. Glove80 Explorer is an independent project.
+Glove80 Explorer is released under the [MIT License](LICENSE). The [third-party notices](public/THIRD_PARTY_NOTICES.txt) cover the bundled keymap material, fonts, icons and runtime libraries. The gallery includes [MoErgo’s MIT notice](public/layouts/MIT.txt) and [Sunaku’s ISC notice](public/layouts/ISC.txt). Glove80 Explorer is an independent project.

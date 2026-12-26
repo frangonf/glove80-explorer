@@ -1,0 +1,78 @@
+name: Refresh Glove80 firmware
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: firmware-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Propose a firmware snapshot update
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # Push a new snapshot branch to the Explorer repository.
+      pull-requests: write # Open the review request against main.
+    defaults:
+      run:
+        working-directory: explorer
+    steps:
+      - name: Check out Explorer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: explorer
+          persist-credentials: false
+      - name: Read the public Glove80 firmware branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: frangonf/zmk
+          ref: main
+          path: zmk
+          sparse-checkout: app/boards/arm/glove80
+          persist-credentials: false
+      - name: Generate the snapshots from committed firmware data
+        run: |
+          python3 scripts/sync.py
+          python3 scripts/glyphs.py
+          python3 scripts/sync.py --check
+      - name: Propose only the generated files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=(src/firmware.json src/glyphs.json)
+          if git diff --quiet -- "${files[@]}"; then
+            echo "The snapshot is current."
+            exit 0
+          fi
+
+          revision=$(git -C ../zmk rev-parse refs/heads/main)
+          branch="automation/firmware-$revision"
+          title="Refresh Glove80 snapshot to ${revision:0:12}"
+          gh auth setup-git
+          existing=$(gh pr list --base main --head "$branch" --state all --json isCrossRepository,url --jq '.[] | select(.isCrossRepository == false) | .url')
+          if [[ -n "$existing" ]]; then
+            echo "Already proposed in $existing"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${files[@]}"
+          git commit -m "$title" -- "${files[@]}"
+          # A previous attempt may have pushed the branch before PR creation failed.
+          remote=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -n "$remote" ]]; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            git diff --exit-code HEAD FETCH_HEAD
+          else
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          gh pr create --base main --head "$branch" --title "$title" \
+            --body "Generated from https://github.com/frangonf/zmk/commit/$revision. Review both JSON files and approve the Explorer checks before merging."
