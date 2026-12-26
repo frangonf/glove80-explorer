@@ -19,7 +19,7 @@ mise exec -- pnpm exec playwright install chromium --only-shell
 mise run e2e
 ```
 
-If Chromium is already installed, you can supply its executable path in `CHROMIUM_PATH`. The [Playwright configuration](../playwright.config.ts) starts a separate production preview on port 5187. Leave that port free. The suite exercises both themes, keyboard and touch navigation, imports, WebGL interaction, fallback and print layout. It uses software rendering for 3D checks.
+If Chromium is already installed, you can supply its executable path in `CHROMIUM_PATH`. The [Playwright configuration](../playwright.config.ts) starts a separate production preview on port 5187. Set `EXPLORER_TEST_PORT` to choose another free port. The suite exercises both themes, keyboard and touch navigation, imports, WebGL interaction, fallback and print layout. It uses software rendering for 3D checks.
 
 ## Refresh the bundled layout
 
@@ -57,5 +57,9 @@ mise run preview
 Open the preview URL and try **Import** → **Try example** and **3D**. The example exercises the local worker and bundled keymap. The 3D view loads its own JavaScript chunks.
 
 Deploy the contents of `dist/` together to a static HTTP server. Keep the `assets/` directory, `sample.keymap` and `THIRD_PARTY_NOTICES.txt` alongside `index.html`. The [Vite configuration](../vite.config.ts) uses relative asset paths for subdirectory hosting. Serve JavaScript with a JavaScript MIME type so browsers can load the modules and import worker.
+
+The build generates [a service worker](../scripts/offline.mjs) in `dist/sw.js`. Serve that file from the same directory as the page and keep the manifest, app icons and `layouts/` notices in place. Test a deep link while offline after the first production visit. Development mode skips worker registration.
+
+To publish with GitHub Actions and propose daily snapshot updates, follow [Publish Explorer and refresh its firmware](automation.md).
 
 Before publishing a refreshed snapshot, review its contents. The deployed files include the bindings, combos, character recipes and source revision. Separately imported user layouts stay in the visitor’s tab.

@@ -2,6 +2,34 @@
 
 [Glove80 Explorer](../README.md) / How-to guides
 
+## See what the computer receives
+
+1. Choose your OS, base and active layer. Click **Test keys** and type `a/s`. Each press lights the matching positions without opening search. Try holding two letters together.
+2. On QWERTY, press Shift+9. Look for amber keys and **possible** in the readout. A dedicated parenthesis binding can produce the same result.
+3. Press Escape to leave the test. Toggle **Live keys** to pause highlighting. Click outside editable fields to resume normal use.
+
+If a hold changes the keyboard’s layer without sending an event to the computer, choose that layer manually. [Why some keys are invisible](explanation.md#what-live-keys-can-observe) explains what the browser receives.
+
+## Practice a sentence
+
+1. Choose **Tools** → **Write**. Enter `¡Hola Fran! ¿Cuánto cuesta? 42€ 🚀`. Use **Insert gesture** to add a shortcut or combo.
+2. Choose **0.25×** and press **Play**. Pause and move the slider to inspect a hold or release. Check the warning for any characters missing from the selected base.
+3. Choose **Tools** → **Practice**. Pick a deck and select **Start practice**. Click the physical keys in order. Use either order for the keys of a chord. Unambiguous live key matches also count.
+4. Choose **Show keys** for a hint. At the end, use **Review misses** to retry. **Reset progress** → **Clear this layout** clears practice records for this OS and base.
+
+For a workload comparison, choose **Tools** → **Analyze** and paste a passage. Choose **Compare layouts** or use **Load text** to read a UTF-8 sample. Select a layout name to inspect its finger load. Open **How estimates work** for the distance assumptions.
+
+## Trace or replay a layer change
+
+- In **Tools** → **Layer graph**, start from macOS QWERTY. Inspect **Mouse** to see its thumb binding. Choose **Open Mouse** to explore the speed layers. A missing path means the graph found no route through recognized bindings.
+- In **Tools** → **Simulate**, open **Caps Word**, then **Late chord** on macOS QWERTY. Scrub the event timeline to compare the results. To build your own trace, choose **Reset**, then **Hold next key** and click Backspace. Wait for Cursor, tap the G position and release the held key. The simulator uses the on-screen board.
+
+## Compare two revisions
+
+Open **Tools** → **Revisions**. Select Sunaku’s v42-rc6 for **Before** and v52 for **After**, or use each side’s import button to open two local layouts. Choose a change to preview it on the board. Select **Before** or **After** to switch sides. Filter by layer, binding, combo or timeout and choose **Play changes** to step through the results.
+
+Use **Tools** → **Gallery** to inspect one of the bundled layouts on its own. The layer selector changes the card preview. **Open** starts the full viewer on that layout’s first layer. **Close** brings you back to the gallery.
+
 ## Open a MoErgo layout
 
 1. In the [MoErgo Layout Editor](https://docs.moergo.com/layout-editor-guide/advanced-usage-export-import/), export the keymap as DTSI. For the editor’s labels, descriptions and background colors, enable **Settings** → **Local Backup and Restore** and export JSON instead.
@@ -54,6 +82,8 @@ Select **3D** and drag the board to orbit. Hold Shift while dragging or use the 
 - Use **Profile** with **Palm rests** to see how the finger rows curve.
 - Use **Rear** to see the ports or **Underside** to see the mounting points.
 - Choose **Explode** to [separate the caps, switches and chassis](exploded.jpg). Choose it again to reassemble them.
+- In **3D settings**, enable **Show hands** and **Follow active keys**, then play a guide. Hold a layer key with **X-ray on hold** enabled to see the layer beneath it.
+- Try **Tenting**, **Extra split**, **Switch color**, **Keycaps** and **RGB glow**. Choose **Layer stack** to page through up to three layers at a time. Select a sheet to open its layer.
 - Use **Reset camera** to return to **Perspective**. Reset magnification separately with the percentage button.
 
 ## Share a guide or camera preset
@@ -61,6 +91,16 @@ Select **3D** and drag the board to orbit. Hold Shift while dragging or use the 
 Open a built-in guide and select **Copy link**. For a camera preset, select the angle and copy the browser address. The link opens the guide at step one. Free rotation, pan and zoom are local to the current view.
 
 A localhost link only works on a machine serving the app at that address. To share with someone else, use a [hosted static build](maintaining.md#serve-a-static-build). Imported layouts stay in the tab and are absent from share links.
+
+## Embed or download a guide
+
+1. Open a built-in guide from **Explore** on your hosted site. Choose **Embed** → **Copy HTML** and paste the markup into an article that accepts iframes. Test the guide on the article page. **Open Explorer** opens the full app. Embeds leave live input off.
+2. Expand **Export guide** beneath the walkthrough. Select **Download SVG poster** to print all steps on one sheet.
+3. To record a silent 1920 × 1080 walkthrough, choose **Export video** and keep the tab visible until the download starts. The browser selects WebM or MP4. Use the poster if recording is unavailable.
+
+## Use the Explorer offline
+
+Open the production site over HTTPS or localhost. Allow the first load to finish, then reload once without a connection. Use your browser’s install or **Add to Home Screen** command if available. To pick up a new version, revisit online, close all Explorer tabs and the installed app, then reopen. Source links to GitHub require a connection.
 
 ## Print a cheat sheet
 
