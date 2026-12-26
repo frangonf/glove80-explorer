@@ -13,8 +13,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  workflow-policy:
+    name: Workflow policy
+    if: github.repository == 'frangonf/glove80-explorer' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # Read the workflow files and tool lockfile.
+    env:
+      MISE_AUTO_INSTALL: 'false'
+    steps:
+      - name: Check out Explorer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up mise
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Install locked workflow tools
+        run: mise install --locked actionlint github:zizmorcore/zizmor shellcheck
+      - name: Lint workflows and shell scripts
+        run: mise run actions:lint
+      - name: Audit workflows and Dependabot
+        env:
+          ZIZMOR_GITHUB_TOKEN: ${{ github.token }}
+        run: mise run actions:audit
+
   check:
     name: Check, build and test in Chromium
+    needs: workflow-policy
+    if: github.repository == 'frangonf/glove80-explorer' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:

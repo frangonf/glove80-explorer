@@ -53,6 +53,12 @@ Choose **Tools** → **Gallery** for MoErgo’s default layout, two Glorious Eng
 | Look up layer numbers, controls, links and import limits  | [Reference · Explorer behavior](docs/reference.md)                 |
 | Understand the two OS stacks and the 3D reconstruction    | [Explanation · How the layout and model work](docs/explanation.md) |
 
+## Feedback
+
+[Open an issue](https://github.com/frangonf/glove80-explorer/issues) for a bug or feature request. Include the layout, layer and steps to reproduce it. Remove personal data and private macros from any examples. Only collaborators can open pull requests.
+
+For security problems, [send a private report](SECURITY.md).
+
 ## License and credits
 
 Glove80 Explorer is released under the [MIT License](LICENSE). The [third-party notices](public/THIRD_PARTY_NOTICES.txt) cover the bundled keymap material, fonts, icons and runtime libraries. The gallery includes [MoErgo’s MIT notice](public/layouts/MIT.txt) and [Sunaku’s ISC notice](public/layouts/ISC.txt). Glove80 Explorer is an independent project.
