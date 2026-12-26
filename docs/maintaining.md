@@ -12,6 +12,15 @@ mise run check
 
 This runs Prettier, Oxlint, Vitest, TypeScript and the production build. Use `mise run test` for the unit suite alone.
 
+For changes to GitHub Actions or Dependabot, run the same checks as the [workflow policy job](../.github/workflows/site.yml).
+
+```sh
+mise run actions:lint
+mise run actions:audit
+```
+
+The first command runs actionlint with ShellCheck. The second runs zizmor in pedantic mode with strict file collection and no ignored findings. To include authenticated GitHub checks locally, use `ZIZMOR_GITHUB_TOKEN="$(gh auth token)" mise run actions:audit` from a trusted checkout.
+
 For browser tests, install the Chromium headless shell once, then run [Playwright](https://playwright.dev/).
 
 ```sh

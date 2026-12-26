@@ -14,12 +14,12 @@ concurrency:
 jobs:
   refresh:
     name: Propose a firmware snapshot update
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'frangonf/glove80-explorer' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write # Push a new snapshot branch to the Explorer repository.
-      pull-requests: write # Open the review request against main.
+      pull-requests: read # Avoid recreating a reviewed snapshot branch.
     defaults:
       run:
         working-directory: explorer
@@ -58,7 +58,7 @@ jobs:
           gh auth setup-git
           existing=$(gh pr list --base main --head "$branch" --state all --json isCrossRepository,url --jq '.[] | select(.isCrossRepository == false) | .url')
           if [[ -n "$existing" ]]; then
-            echo "Already proposed in $existing"
+            printf 'Already proposed in %s\n' "$existing" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
@@ -66,7 +66,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- "${files[@]}"
           git commit -m "$title" -- "${files[@]}"
-          # A previous attempt may have pushed the branch before PR creation failed.
+          # Reuse an identical proposal without overwriting a maintainer’s edits.
           remote=$(git ls-remote --heads origin "refs/heads/$branch")
           if [[ -n "$remote" ]]; then
             git fetch --depth=1 origin "refs/heads/$branch"
@@ -74,5 +74,6 @@ jobs:
           else
             git push origin "HEAD:refs/heads/$branch"
           fi
-          gh pr create --base main --head "$branch" --title "$title" \
-            --body "Generated from https://github.com/frangonf/zmk/commit/$revision. Review both JSON files and approve the Explorer checks before merging."
+          # Only a collaborator can open a PR. Keep the token's PR access read-only.
+          printf '[Review the firmware](https://github.com/frangonf/zmk/commit/%s) · [Compare and open a PR](%s/%s/compare/main...%s?expand=1)\n' \
+            "$revision" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$branch" >> "$GITHUB_STEP_SUMMARY"
