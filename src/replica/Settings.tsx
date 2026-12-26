@@ -1,16 +1,26 @@
 import { useId, useRef } from 'react'
-import { SlidersHorizontal, Layers, X, ChevronRight } from 'lucide-react'
+import { SlidersHorizontal, Layers, Lightbulb, X, ChevronRight } from 'lucide-react'
 import { defaults, finishes, glowModes, stems, type Setup } from './setup'
 
 type Props = {
   value: Setup
   change: (setup: Setup) => void
   forcedHands: boolean
+  simulated?: boolean
+  onLighting?: () => void
   showStack?: () => void
   layerCount: number
 }
 
-export function ModelSettings({ value, change, forcedHands, showStack, layerCount }: Props) {
+export function ModelSettings({
+  value,
+  change,
+  forcedHands,
+  simulated,
+  onLighting,
+  showStack,
+  layerCount,
+}: Props) {
   const id = useId()
   const panel = useRef<HTMLDivElement>(null)
   function field<K extends keyof Setup>(key: K, next: Setup[K]) {
@@ -78,7 +88,9 @@ export function ModelSettings({ value, change, forcedHands, showStack, layerCoun
           const rect = e.currentTarget.getBoundingClientRect()
           const el = panel.current!
           el.style.left = Math.max(10, Math.min(innerWidth - 319, rect.left)) + 'px'
-          el.style.bottom = Math.max(10, Math.min(innerHeight - 453, innerHeight - rect.top + 9)) + 'px'
+          el.style.bottom =
+            Math.max(10, Math.min(innerHeight - (onLighting ? 502 : 453), innerHeight - rect.top + 9)) +
+            'px'
         }}
       >
         <SlidersHorizontal />
@@ -130,7 +142,30 @@ export function ModelSettings({ value, change, forcedHands, showStack, layerCoun
         <hr />
         {select('stem', 'Switch color', Object.keys(stems))}
         {select('finish', 'Keycaps', finishes)}
-        {select('glow', 'RGB glow', glowModes)}
+        {simulated ? (
+          <label>
+            RGB glow
+            <select disabled value="Simulator" aria-label="RGB glow">
+              <option>Simulator</option>
+            </select>
+          </label>
+        ) : (
+          select('glow', 'RGB glow', glowModes)
+        )}
+        {onLighting && (
+          <button
+            type="button"
+            className="stack-link"
+            onClick={() => {
+              panel.current?.hidePopover()
+              onLighting()
+            }}
+          >
+            <Lightbulb />
+            Simulate LEDs
+            <ChevronRight />
+          </button>
+        )}
       </div>
     </>
   )

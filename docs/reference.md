@@ -4,18 +4,18 @@
 
 ## Layouts and views
 
-| Feature                                             | Bundled layout                                            | Imported layout                                          |
-| --------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------- |
-| 2D and 3D views, key positions, tap and hold labels | Yes                                                       | Yes                                                      |
-| Search                                              | Bindings, layers, combos, guided shortcuts and characters | Layer names, bindings, position labels and parsed combos |
-| Colors                                              | Firmware RGB maps with locks off                          | Editor background colors when present in JSON            |
-| Combos                                              | Chord positions, layer scope and timing slider            | Parsed positions, layer scope and timeout                |
-| Operating systems                                   | macOS and Linux, including Compare                        | Layers in the file’s own order                           |
-| Printing                                            | Layer, active combos and pinned guides                    | Current layer diagram                                    |
-| Live keys                                           | Matches events to visible bindings, with base fallback    | Same, using parsed outputs behind editor labels          |
-| Practice, simulation and text playback              | Yes                                                       | Available on the bundled layout only                     |
-| Revisions                                           | Current snapshot and a verified historical example        | Compare two source files, snapshots or gallery entries   |
-| Source                                              | Revision-specific firmware links                          | Binding text in the inspector                            |
+| Feature                                             | Bundled layout                                            | Imported layout                                                                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 2D and 3D views, key positions, tap and hold labels | Yes                                                       | Yes                                                                                                                                      |
+| Search                                              | Bindings, layers, combos, guided shortcuts and characters | Layer names, bindings, position labels and parsed combos                                                                                 |
+| Colors                                              | Five LED modes, lock states and Magic status              | Editor colors for JSON, global effects and a sample status display. Only the two pinned Sunaku maps add layer indicators in the gallery. |
+| Combos                                              | Chord positions, layer scope and timing slider            | Parsed positions, layer scope and timeout                                                                                                |
+| Operating systems                                   | macOS and Linux, including Compare                        | Layers in the file’s own order                                                                                                           |
+| Printing                                            | Layer, active combos and pinned guides                    | Current layer diagram                                                                                                                    |
+| Live keys                                           | Matches events to visible bindings, with base fallback    | Same, using parsed outputs behind editor labels                                                                                          |
+| Practice, simulation and text playback              | Yes                                                       | Available on the bundled layout only                                                                                                     |
+| Revisions                                           | Current snapshot and a verified historical example        | Compare two source files, snapshots or gallery entries                                                                                   |
+| Source                                              | Revision-specific firmware links                          | Binding text in the inspector                                                                                                            |
 
 The 3D view requires WebGL 2. If the context is unavailable or lost, the Explorer displays the interactive 2D board. The 3D camera menu offers **Perspective**, **Top**, **Profile**, **Rear** and **Underside**.
 
@@ -56,6 +56,22 @@ Releasing a key keeps its highlight for 145 ms. Losing focus clears active keys.
 - **3D settings** offers up to 20° of tenting and 160 mm of extra split. **Layer stack** shows up to three layers at a time. Hands and finger assignments are illustrative.
 - **Revisions** matches layers by index and combos by name. It compares binding strings and combo timeouts. Its historical example is available only while the bundled revision matches the verified changes.
 
+## LED modes and timing
+
+The [Glove80 configuration](https://github.com/frangonf/zmk/blob/e6f483a94a8122d47837ab9bb0f6c63d72e62731/app/boards/arm/glove80/glove80_lh_defconfig#L67-L93) starts with LEDs off. Fresh settings are Swirl, hue 285°, saturation 75%, brightness 16% and speed 3. The [firmware effect code](https://github.com/frangonf/zmk/blob/e6f483a94a8122d47837ab9bb0f6c63d72e62731/app/src/rgb_underglow.c#L169-L229) determines which controls affect the visible light.
+
+| Effect   | Controls used                     | Color source                                     |
+| -------- | --------------------------------- | ------------------------------------------------ |
+| Solid    | Hue, saturation, brightness       | One color for both halves                        |
+| Breathe  | Hue, saturation, speed            | The animation sets brightness                    |
+| Spectrum | Saturation, brightness, speed     | Hue advances across the whole board              |
+| Swirl    | Saturation, brightness, speed     | Each 40-pixel strip follows its own wiring order |
+| Layer    | Brightness, simulated lock states | Fixed colors from the selected layer’s LED map   |
+
+The [RGB keys](https://github.com/frangonf/zmk/blob/e6f483a94a8122d47837ab9bb0f6c63d72e62731/app/boards/arm/glove80/includes/layers/function-layers.dtsi#L71-L73) change hue by 10° with wraparound, saturation by 10 points, brightness by 4 points and speed by 1 from 1 to 5. The sliders allow finer adjustments. Solid, Spectrum and Swirl map 0–100% brightness to 4–80% output. **Off** cuts the underglow. Layer multiplies each 8-bit channel by the brightness setting and divides by 255, rounding down.
+
+The animation uses 25 ms ticks, as when turning on lighting in this fork. Your browser can display fewer frames. Screen brightness, keycap translucency and the light cast across the plate are visual approximations. The simulation assumes normal battery power. It does not read hardware, saved firmware settings, Bluetooth connections or live lock states.
+
 ## Bundled layer numbers
 
 > [!NOTE]
@@ -91,19 +107,21 @@ MouseFine, MouseSlow, MouseFast and MouseWarp preview speeds of 1/16×, 1/4×, 4
 
 Append one of these query strings to the site’s base URL. Layer and base numbers in URLs are relative to the selected OS. For Linux, add 32 to the URL layer number to get the firmware layer.
 
-| Query                                            | Initial view                                          |
-| ------------------------------------------------ | ----------------------------------------------------- |
-| `?action=previous-tab`                           | Ctrl+Shift+Tab guide                                  |
-| `?view=combos&combo=12`                          | Left thumb Caps Word combo in this snapshot           |
-| `?os=linux&layer=31`                             | Linux Magic, firmware layer 63                        |
-| `?view=compare&layer=16&key=39`                  | Copy on Cursor at `LH C1R4`                           |
-| `?model=3d&camera=profile&rests=1`               | Side profile with palm rests                          |
-| `?model=3d&explode=1`                            | Exploded keyboard                                     |
-| `?model=3d&hands=1&follow=1&action=previous-tab` | Follow the active positions in 3D                     |
-| `?tool=write`, `?tool=practice`, `?tool=analyze` | Text playback, daily drills or effort comparison      |
-| `?tool=simulate`, `?tool=graph`, `?tool=history` | Gesture timeline, layer graph or revision comparison  |
-| `?tool=gallery`                                  | Four bundled example layouts                          |
-| `?embed=1&action=previous-tab`                   | Compact board with a guide and a link to the full app |
+| Query                                              | Initial view                                          |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| `?action=previous-tab`                             | Ctrl+Shift+Tab guide                                  |
+| `?view=combos&combo=12`                            | Left thumb Caps Word combo in this snapshot           |
+| `?os=linux&layer=31`                               | Linux Magic, firmware layer 63                        |
+| `?view=compare&layer=16&key=39`                    | Copy on Cursor at `LH C1R4`                           |
+| `?model=3d&camera=profile&rests=1`                 | Side profile with palm rests                          |
+| `?model=3d&rgb=swirl&brightness=84&saturation=100` | Animated LEDs at 84% brightness                       |
+| `?model=3d&rgb=layer&caps=1`                       | Base indicator map with Caps Lock on                  |
+| `?model=3d&explode=1`                              | Exploded keyboard                                     |
+| `?model=3d&hands=1&follow=1&action=previous-tab`   | Follow the active positions in 3D                     |
+| `?tool=write`, `?tool=practice`, `?tool=analyze`   | Text playback, daily drills or effort comparison      |
+| `?tool=simulate`, `?tool=graph`, `?tool=history`   | Gesture timeline, layer graph or revision comparison  |
+| `?tool=gallery`                                    | Four bundled example layouts                          |
+| `?embed=1&action=previous-tab`                     | Compact board with a guide and a link to the full app |
 
 The browser stores theme, hold-label preference, built-in pin IDs and practice results locally when available. Practice saves gesture IDs, due dates, intervals, counts and timing totals. Live input has no keystroke history. Imported files, text samples and simulation traces stay in memory. Links contain view settings and built-in selections. **Copy link** and **Copy HTML** write to the clipboard. Source links open external sites.
 

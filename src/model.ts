@@ -1,9 +1,14 @@
 import firmware from './firmware.json'
+import type { LightingMaps } from './lighting/types'
 import glyphs from './glyphs.json'
 import { legend, comboLabel } from './legend'
 
 export const { layers, positions, combos, revision } = firmware
 export const rgb: Record<number, string[]> = firmware.rgb
+export const lightingMaps: LightingMaps = {
+  rgb,
+  overrides: firmware.rgbOverrides as LightingMaps['overrides'],
+}
 const aliases: Record<string, string> = firmware.aliases
 export const layerId = (n: number) => String(n).padStart(2, '0')
 export const source = (file: string, line = 1) =>

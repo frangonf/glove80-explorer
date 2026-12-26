@@ -1,6 +1,15 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react'
 import { layers } from '../model'
 import type { Frame } from '../Tools'
+import type { Lighting } from '../lighting/types'
 import { examples, simulate, type Event } from './engine'
 import './sim.css'
 
@@ -13,9 +22,12 @@ type Props = {
   ref: Ref<SimulatorRef>
   base: number
   layer: number
+  lighting: Lighting
+  onLighting: (value: Lighting) => void
+  onStatus: (active: boolean) => void
   onFrame: (frame: Frame | null) => void
 }
-export function Simulator({ ref, base, layer, onFrame }: Props) {
+export function Simulator({ ref, base, layer, onFrame, lighting, onLighting, onStatus }: Props) {
   const [events, setEvents] = useState<Event[]>([])
   const [clock, setClock] = useState(0)
   const [cursor, setCursor] = useState<number | null>(null)
@@ -29,6 +41,18 @@ export function Simulator({ ref, base, layer, onFrame }: Props) {
   const i = Math.min(cursor ?? last, last)
   const frame = history[i]
   useEffect(() => onFrame(frame), [onFrame, frame])
+  // Timers rebuild snapshots while a key is held. Only restore the LEDs when
+  // crossing a command in the trace, leaving manual slider changes alone.
+  const source = frame.light?.source
+  const restore = useEffectEvent(() => {
+    const value = frame.light?.value ?? (history[last].light ? events[0]?.lighting : undefined)
+    if (value) onLighting(value)
+  })
+  useEffect(() => restore(), [source])
+  const showStatus = useEffectEvent(() => {
+    if (frame.magic || history[last].magic) onStatus(!!frame.magic)
+  })
+  useEffect(() => showStatus(), [frame.magic])
   useEffect(() => {
     if (!running) return
     if (i >= last) {
@@ -75,7 +99,7 @@ export function Simulator({ ref, base, layer, onFrame }: Props) {
     const at = Math.round(performance.now() - start.current)
     setCursor(null)
     setClock(at)
-    setEvents((old) => [...old, { k, at, down }])
+    setEvents((old) => [...old, { k, at, down, lighting }])
   }
   function press(k: number, id: number) {
     if (events.length >= 240 || pointers.current.has(id)) return

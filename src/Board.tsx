@@ -1,5 +1,6 @@
-import { useId, useRef } from 'react'
+import { useId, useRef, useLayoutEffect } from 'react'
 import { layers, positions, resolve, rgb, stack, type Cell } from './model'
+import type { LedFrame } from './lighting/frames'
 import './board.css'
 
 // Work in hundredths of a key unit, preserving the firmware's arbitrary rotation pivots.
@@ -41,6 +42,8 @@ export type Props = {
   layer: number
   holds?: boolean
   lights?: boolean
+  ledFrame?: LedFrame
+  onLighting?: () => void
   active?: number[]
   selected?: number[]
   possible?: number[]
@@ -72,6 +75,7 @@ function size(text: string) {
 export default function Board({
   cells: providedCells,
   colors,
+  ledFrame,
   layerName,
   base,
   layer,
@@ -93,6 +97,24 @@ export default function Board({
 }: Props) {
   const uid = useId().replaceAll(':', '')
   const focus = useRef(0)
+  const svg = useRef<SVGSVGElement>(null)
+  useLayoutEffect(() => {
+    if (!ledFrame || !svg.current) return
+    const keys = svg.current.querySelectorAll<SVGGElement>('.cap')
+    const last: string[] = []
+    const stop = ledFrame((frame) => {
+      keys.forEach((g, k) => {
+        const led = frame[k]
+        if (led === last[k]) return
+        last[k] = led
+        g.style.setProperty('--key-led', led === '#000000' ? 'transparent' : led)
+      })
+    })
+    return () => {
+      stop()
+      keys.forEach((g) => g.style.removeProperty('--key-led'))
+    }
+  }, [ledFrame])
   const cells = providedCells ?? positions.map((_, k) => resolve(active || stack(base, layer), k))
   const paint = (name: string) => 'url(#' + uid + name + ')'
   function move(k: number, code: string, el: SVGGElement) {
@@ -115,6 +137,7 @@ export default function Board({
   }
   return (
     <svg
+      ref={svg}
       className="board"
       viewBox="-55 -42 2020 920"
       role={onInspect ? 'group' : 'img'}
@@ -243,6 +266,7 @@ export default function Board({
               rx="14"
               fill={hasRGB ? rgbColor : changed ? '#886af7' : '#101116'}
             />
+            {ledFrame && <rect x="-49" y="-48" width="98" height="98" rx="14" fill="var(--key-led)" />}
             <g className="travel">
               <rect
                 x="-47"
@@ -265,6 +289,31 @@ export default function Board({
                 strokeWidth="1.5"
               />
               <rect x="-43" y="-44" width="86" height="82" rx="11" fill={paint('scoop')} />
+              {ledFrame && (
+                <>
+                  <rect
+                    x="-46"
+                    y="-46"
+                    width="92"
+                    height="93"
+                    rx="12"
+                    stroke="var(--key-led)"
+                    strokeWidth="5"
+                    fill="none"
+                  />
+                  {!lit && !isHeld && (
+                    <rect
+                      x="-43"
+                      y="-44"
+                      width="86"
+                      height="82"
+                      rx="11"
+                      fill="var(--key-led)"
+                      opacity=".28"
+                    />
+                  )}
+                </>
+              )}
               {hasRGB && (
                 <rect x="-43" y="-44" width="86" height="82" rx="11" fill={rgbColor} opacity=".35" />
               )}

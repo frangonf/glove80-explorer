@@ -20,6 +20,14 @@ export function shareUrl(compact: boolean) {
     'explode',
     'hands',
     'follow',
+    'rgb',
+    'hue',
+    'saturation',
+    'brightness',
+    'speed',
+    'caps',
+    'num',
+    'scroll',
   ]) {
     const value = params.get(key)
     if (value) page.searchParams.set(key, value)

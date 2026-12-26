@@ -1,9 +1,18 @@
 import { combos, glyphs, layers, positions, resolve, stack, target, type Cell } from '../model'
 import { comboLabel, legend } from '../legend'
 import type { Frame } from '../Tools'
+import { adjust, defaults } from '../lighting/engine'
+import type { Lighting } from '../lighting/types'
 
-export type Event = { at: number; k: number; down: boolean }
-export type Snapshot = Frame & { at: number; active: number[]; output: string; mods: string[] }
+export type Event = { at: number; k: number; down: boolean; lighting?: Lighting }
+export type Snapshot = Frame & {
+  at: number
+  active: number[]
+  output: string
+  mods: string[]
+  light?: { source: Event; value: Lighting }
+  magic?: Event
+}
 type Press = {
   cell: Cell
   at: number
@@ -42,6 +51,8 @@ export function simulate(base: number, layer: number, events: Event[], until = I
   const stickyCodes = new Set<string>()
   const previous = new Map<number, number>()
   const history: Snapshot[] = []
+  let light: Snapshot['light']
+  let magic: Event | undefined
   let output = '',
     caps = false
   const active = () =>
@@ -63,6 +74,8 @@ export function simulate(base: number, layer: number, events: Event[], until = I
   function log(at: number, status: string, selected: number[] = []) {
     const held = [...pressed].filter(([, p]) => p.held).map(([k]) => k)
     history.push({
+      light,
+      magic,
       at,
       status,
       selected,
@@ -143,6 +156,13 @@ export function simulate(base: number, layer: number, events: Event[], until = I
           hold(i, p, at)
       }
       const cell = resolve(active(), k)
+      const code = cell.raw.match(/^&rgb_ug (RGB_\w+)$/)?.[1]
+      if (code) {
+        // Record the settings at this press so seeking never compounds a previous adjustment.
+        light = { source: e, value: adjust(e.lighting ?? light?.value ?? defaults, code) }
+        log(at, cell.detail, [k])
+        continue
+      }
       const n = target(cell)
       const immediateMod =
         cell.raw.startsWith('&kp ') && /^(Ctrl|Cmd|Shift|Super|Alt|RAlt|RShift|RCtrl)$/.test(cell.tap)
@@ -190,6 +210,11 @@ export function simulate(base: number, layer: number, events: Event[], until = I
       const c = p.cell
       if (p.consumed || p.held) {
         log(at, 'Release · ' + label(c))
+        continue
+      }
+      if (c.raw.startsWith('&magic ')) {
+        magic = e
+        log(at, 'Tap · RGB status', [k])
         continue
       }
       const double = at - (previous.get(k) ?? -Infinity) < 200

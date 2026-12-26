@@ -35,3 +35,27 @@ it('recognizes the euro sign through World and the sticky Ctrl modifier', () => 
     ]).at(-1)?.output,
   ).toBe('€')
 })
+
+it('records RGB commands on press and keeps them out of typed output', () => {
+  const events = [press(27), lift(27), press(38, 120), lift(38, 160)]
+  const trace = simulate(0, 22, events)
+  expect(trace[0].light).toBeUndefined()
+  expect(trace[1].light?.value).toMatchObject({ on: true, effect: 'Swirl', brightness: 16 })
+  expect(trace.at(-1)?.light?.value.brightness).toEqual(20)
+  expect(trace.at(-1)?.output).toEqual('')
+})
+
+it('taps Magic for a status flash or holds to operate the RGB keys on either OS', () => {
+  for (const base of [0, 32]) {
+    const tap = [press(64), lift(64)]
+    const frame = simulate(base, base, tap).at(-1)!
+    expect(frame.magic).toBe(tap[1])
+    expect(frame.output).toBe('')
+    const hold = [press(79), press(27, 210), lift(27, 250), lift(79, 280)]
+    const trace = simulate(base, base, hold)
+    expect(trace.find((f) => f.light)?.layer).toBe(base + 31)
+    expect(trace.at(-1)?.light?.value.on).toBe(true)
+    expect(trace.at(-1)?.magic).toBeUndefined()
+    expect(trace.at(-1)?.layer).toBe(base)
+  }
+})

@@ -10,7 +10,6 @@ import {
   Printer,
   Maximize2,
   Minimize2,
-  Lightbulb,
   MapPin,
   Minus,
   Plus,
@@ -39,7 +38,7 @@ import {
   positions,
   resolve,
   revision,
-  rgb,
+  lightingMaps,
   scales,
   stack,
   table,
@@ -49,6 +48,8 @@ import {
 } from './model'
 import './app.css'
 import './offline'
+import { useLighting, lightingQuery } from './lighting/Lighting'
+import type { LightingMaps } from './lighting/types'
 import { useLive } from './live/Live'
 import { Embed, OpenExplorer, embedded, shareUrl } from './Embed'
 
@@ -137,7 +138,7 @@ function App() {
   const [playing, setPlaying] = useState(false)
   const [pins, setPins] = useState<string[]>(readPins)
   const [combo, setCombo] = useState(number('combo', 19, caps))
-  const [lights, setLights] = useState(false)
+  const [localMaps, setLocalMaps] = useState<LightingMaps>()
   const [holds, setHolds] = useState(get('holds') !== 'off')
   const [raw, setRaw] = useState(false)
   const [full, setFull] = useState(false)
@@ -171,6 +172,7 @@ function App() {
         : [],
     [three],
   )
+  const leds = useLighting(frame?.cells ? frame.lightingMaps : lightingMaps, visible, shown, param)
   const live = useLive(
     frame?.cells ?? positions.map((_, k) => resolve(shown, k)),
     table[base],
@@ -210,7 +212,7 @@ function App() {
     save('pins', JSON.stringify(pins))
   }, [pins])
   useEffect(() => {
-    const q = new URLSearchParams()
+    const q = lightingQuery(leds.value)
     if (embedded) q.set('embed', '1')
     if (three) {
       q.set('model', '3d')
@@ -230,7 +232,7 @@ function App() {
     if (view === 1) q.set('combo', String(combo))
     history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''))
     if (embedded) setFullLink(shareUrl(false))
-  }, [base, layer, view, key, guide, combo, linux, three, tool])
+  }, [base, layer, view, key, guide, combo, linux, three, tool, leds.value])
   useEffect(() => {
     if (!playing || !guide) return
     if (step >= guide.steps.length - 1) {
@@ -317,6 +319,7 @@ function App() {
     if (tool === 'practice') return attemptKey(k)
     if (tool === 'simulate') return sim.current?.tap(k)
     if (tool) return
+    if (view === 0 && !guide) leds.binding(resolve(shown, k).raw)
     if (current && guide && current.keys.includes(k) && step + 1 < guide.steps.length) {
       setPlaying(false)
       setStep(step + 1)
@@ -408,12 +411,7 @@ function App() {
     if (handKey !== undefined)
       setHand((h) => (h === 0 ? 0 : positions[handKey].id.startsWith('LH') ? 1 : 2))
   }, [handKey])
-  const colorHint =
-    lights && !rgb[visible]
-      ? 'No lighting map on this layer'
-      : lights
-        ? 'Configured RGB · locks off'
-        : ''
+  const colorHint = leds.open && !tool ? 'Try the RGB keys on System or Magic · Simulation only' : ''
   const status =
     frame?.status ||
     (chord
@@ -436,7 +434,8 @@ function App() {
                   : three
                     ? 'Drag to orbit · Select a key to inspect'
                     : 'Click a key to inspect · Hold to preview layers'))
-  function showLayout(layout: ImportedLayout, gallery = false) {
+  function showLayout(layout: ImportedLayout, gallery = false, maps?: LightingMaps) {
+    setLocalMaps(maps)
     setImporting(false)
     setSerial((s) => s + 1)
     setTool(gallery ? 'gallery' : null)
@@ -455,6 +454,7 @@ function App() {
           key={serial}
           data={local}
           gallery={tool === 'gallery'}
+          maps={localMaps}
           dark={dark}
           theme={() => setDark(!dark)}
           three={three}
@@ -545,7 +545,7 @@ function App() {
         )}
         {tool === 'gallery' ? (
           <Suspense fallback={<div className="tool-loading">Loading layouts…</div>}>
-            <Gallery onOpen={(layout) => showLayout(layout, true)} />
+            <Gallery onOpen={(layout, maps) => showLayout(layout, true, maps)} />
           </Suspense>
         ) : view === 3 ? (
           <Print
@@ -599,15 +599,7 @@ function App() {
                   >
                     <MapPin />
                   </button>
-                  <button
-                    aria-label="RGB preview"
-                    title="RGB preview"
-                    className="icon"
-                    aria-pressed={lights}
-                    onClick={() => setLights(!lights)}
-                  >
-                    <Lightbulb />
-                  </button>
+                  {leds.trigger}
                   <button
                     aria-label={full ? 'Exit full screen' : 'Full screen'}
                     className="icon"
@@ -618,6 +610,7 @@ function App() {
                   </button>
                 </div>
               </div>
+              {leds.panel}
               <div className={three ? 'canvas spatial' : 'canvas'}>
                 <div
                   className={three ? 'model-wrap' : 'board-wrap hand-' + hand}
@@ -640,7 +633,8 @@ function App() {
                     cells={frame?.cells}
                     layerName={frame?.layerName}
                     holds={holds}
-                    lights={lights}
+                    ledFrame={leds.ledFrame}
+                    onLighting={leds.show}
                     raw={raw}
                     onHover={setHover}
                     onInspect={inspect}
@@ -726,6 +720,9 @@ function App() {
                     <Simulator
                       key={base + '-' + layer}
                       ref={sim}
+                      lighting={leds.value}
+                      onLighting={leds.restore}
+                      onStatus={leds.magic}
                       base={base}
                       layer={layer}
                       onFrame={setFrame}

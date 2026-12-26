@@ -10,7 +10,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'pnpm preview --host 127.0.0.1 --port ' + port + ' --strictPort',
+    // Keep an interactive Vite preview running while tests use their own port.
+    command: 'pnpm preview --host 127.0.0.1 --port ' + port + ' --strictPort --bypass-lock',
     port,
     reuseExistingServer: false,
   },

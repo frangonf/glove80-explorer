@@ -1,0 +1,238 @@
+.led-trigger {
+  height: 35px;
+  min-width: 35px;
+  border-radius: 8px;
+  padding: 0 9px;
+  color: var(--muted);
+  gap: 5px;
+  font-size: 13px;
+}
+.led-trigger:is(:hover, [aria-expanded='true']) {
+  background: var(--soft);
+  color: var(--accent);
+}
+.led-trigger[aria-pressed='true'] svg {
+  fill: color-mix(in srgb, var(--accent) 17%, transparent);
+}
+.led-panel {
+  background: var(--surface);
+  color: var(--ink);
+  margin: 0 20px 10px;
+  padding: 12px 16px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+}
+.led-deck {
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(12px, 2.1vw, 38px);
+}
+.led-panel button {
+  min-width: 24px;
+  min-height: 26px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  gap: 5px;
+}
+.led-panel button:is(:hover, [aria-pressed='true']) {
+  background: var(--soft);
+  color: var(--accent);
+}
+.led-effect,
+.led-bank,
+.led-knob > div,
+.led-actions,
+.led-meta {
+  display: flex;
+  align-items: center;
+}
+.led-bank {
+  gap: 7px;
+}
+.led-effect,
+.led-panel .led-power,
+.led-panel .led-pause {
+  background: var(--sub);
+  padding: 3px;
+  border-radius: 9px;
+  min-height: 36px;
+}
+.led-panel .led-power {
+  padding: 5px 10px;
+  min-width: 64px;
+}
+.led-panel .led-power[aria-pressed='true'] {
+  background: #6046de;
+  color: white;
+}
+.led-panel .led-pause {
+  min-width: 32px;
+}
+.led-effect select {
+  font-size: 13px;
+  font-weight: 650;
+  border: none;
+  color: inherit;
+  background: var(--sub);
+  cursor: pointer;
+  text-align: center;
+  min-height: 29px;
+}
+.led-knob {
+  min-width: 0;
+}
+.led-knob[data-active='false'] > div {
+  opacity: 0.62;
+}
+.led-knob label {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.led-knob label span {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.led-knob > div {
+  margin: 2px -6px 0;
+  gap: 2px;
+}
+.led-knob input {
+  min-width: 0;
+  margin: 0;
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 22px;
+}
+.led-hue input {
+  appearance: none;
+  background: transparent;
+}
+.led-hue input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #ff4854, #f8be3c, #69cc4e, #16cacb, #425ef7, #bb43f7, #ff4854);
+}
+.led-hue input::-webkit-slider-thumb {
+  margin-top: -5px;
+}
+.led-hue input::-moz-range-track {
+  height: 6px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #ff4854, #f8be3c, #69cc4e, #16cacb, #425ef7, #bb43f7, #ff4854);
+}
+.led-meta {
+  gap: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.led-meta strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+.led-actions {
+  margin-left: auto;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.led-actions button {
+  padding: 2px 6px;
+}
+@media (max-width: 980px) {
+  .led-deck {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 18px;
+  }
+  .led-bank {
+    grid-column: 1/-1;
+  }
+  .led-meta {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .led-meta span {
+    flex: 1 1 270px;
+  }
+}
+@media (max-width: 800px) {
+  .led-panel {
+    margin: 0 9px 10px;
+    padding: 10px 12px;
+  }
+  .led-trigger {
+    min-width: 28px;
+    padding: 0 5px;
+  }
+  .led-trigger span {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .led-deck {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 17px;
+  }
+  .led-panel button {
+    min-height: 30px;
+  }
+  .led-knob > div {
+    margin-top: 0;
+  }
+  .led-meta {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+  .led-meta strong {
+    display: none;
+  }
+  .led-actions {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    gap: 2px;
+    margin: 0 -4px;
+  }
+  .led-actions button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  .led-panel {
+    margin-inline: 6px;
+    padding: 8px 10px 4px;
+  }
+  .led-bank {
+    justify-content: space-between;
+  }
+  .led-effect {
+    flex: 1;
+  }
+  .led-effect select {
+    width: 0;
+    min-width: 84px;
+    flex: 1;
+  }
+  .local .options:has(.led-trigger) .holds {
+    display: none;
+  }
+  .local .options .icon:last-child {
+    display: inline-flex;
+  }
+}
+.fullscreen .led-panel {
+  flex-shrink: 0;
+  max-height: 37vh;
+  overflow: auto;
+}
+@media print {
+  .led-panel,
+  .led-trigger {
+    display: none;
+  }
+}

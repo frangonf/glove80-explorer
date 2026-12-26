@@ -38,6 +38,8 @@ Open the local URL printed by [Vite](https://vite.dev/). Keep the terminal open 
 
 For a second example, choose **Tools** → **Write**. Paste `¡Hola Fran! ¿Cuánto cuesta? 42€ 🚀` and select **Play**. Choose **3D settings** → **Show hands** in the 3D view to follow each reach.
 
+In **3D**, select **LEDs** to [simulate the keyboard lighting](docs/how-to.md#simulate-the-leds). Try **Solid** to adjust the hue or **Layer** to see how the colors change when you hold Backspace.
+
 Choose **Tools** → **Gallery** for MoErgo’s default layout, two Glorious Engrammer releases and a QWERTY combo example. To try the file reader, choose **Import** → **Try example**. The four-layer sample opens in the same tab.
 
 ## Documentation

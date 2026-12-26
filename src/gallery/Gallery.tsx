@@ -5,9 +5,11 @@ import { positions } from '../model'
 import { localCell } from '../importModel'
 import type { ImportedLayout } from '../importTypes'
 import { catalog, type Entry } from './catalog'
+import { galleryLighting } from './lighting'
+import type { LightingMaps } from '../lighting/types'
 import './gallery.css'
 
-type Props = { onOpen: (layout: ImportedLayout) => void }
+type Props = { onOpen: (layout: ImportedLayout, maps?: LightingMaps) => void }
 
 function contrast(color: string) {
   const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16))
@@ -101,7 +103,11 @@ function LayoutCard({ entry, onOpen }: { entry: Entry } & Props) {
         <h3>{layout.name}</h3>
         <p>{summary}</p>
         <div className="gallery-actions">
-          <button className="primary" aria-label={'Open ' + layout.name} onClick={() => onOpen(layout)}>
+          <button
+            className="primary"
+            aria-label={'Open ' + layout.name}
+            onClick={() => onOpen(layout, galleryLighting(layout))}
+          >
             Open <ArrowRight size={14} />
           </button>
           {source && (
@@ -139,8 +145,9 @@ export function Gallery({ onOpen }: Props) {
         ))}
       </div>
       <p>
-        Sunaku’s previews omit custom behavior definitions and device-tree code, including combos defined
-        there. Source links open the original files on GitHub.
+        Open either Sunaku layout and choose LEDs → Layer to see its firmware lighting. The cards use
+        editor colors. Custom firmware code and combos defined there are omitted. Source links open the
+        original files on GitHub.
       </p>
     </section>
   )

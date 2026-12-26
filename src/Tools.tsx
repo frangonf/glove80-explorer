@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { SlidersHorizontal, X } from 'lucide-react'
+import type { LightingMaps } from './lighting/types'
 import type { Cell } from './model'
 import './tools.css'
 
@@ -20,6 +21,7 @@ export type Frame = {
   legends?: Record<number, string>
   status: string
   cells?: Cell[]
+  lightingMaps?: LightingMaps
   layerName?: string
 }
 export function Tools({ value, choose }: { value: Tool | null; choose: (t: Tool | null) => void }) {
