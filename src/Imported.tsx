@@ -315,7 +315,8 @@ export default function Imported({
                 holds={holds}
                 raw={raw}
                 held={hold ? [hold.k] : []}
-                selected={live.keys.concat(selected ? [key] : [])}
+                possible={live.keys.filter((k) => !live.certain.includes(k))}
+                selected={live.certain.concat(selected ? [key] : [])}
                 chord={chord?.keys}
                 onHover={setHover}
                 onPress={down}

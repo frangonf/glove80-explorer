@@ -251,7 +251,23 @@ function App() {
     window.addEventListener('blur', cancel)
     return () => window.removeEventListener('blur', cancel)
   }, [])
+  // Keep the board visible while bringing the first tool controls into view.
+  useEffect(() => {
+    if (!tool || tool === 'gallery') return
+    const panel = document.querySelector('.tool-area')
+    if (!panel) return
+    const observer = new ResizeObserver(() => {
+      if (panel.querySelector('.tool-loading')) return
+      observer.disconnect()
+      const hidden = panel.getBoundingClientRect().top + Math.min(205, panel.clientHeight) - innerHeight
+      if (hidden > 0) window.scrollBy(0, hidden + 16)
+    })
+    observer.observe(panel)
+    return () => observer.disconnect()
+  }, [tool])
+
   function pickTool(t: Tool | null) {
+    if (t && t === tool) return
     clear()
     setFrame(null)
     setView(0)
@@ -630,7 +646,8 @@ function App() {
                     onInspect={inspect}
                     onPress={press}
                     onRelease={release}
-                    selected={live.keys.concat(
+                    possible={live.keys.filter((k) => !live.certain.includes(k))}
+                    selected={live.certain.concat(
                       frame?.selected ??
                         (current?.kind === 'Release' ? [] : (current?.keys ?? (key >= 0 ? [key] : []))),
                     )}

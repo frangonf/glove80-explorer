@@ -25,6 +25,7 @@ const tones = {
   edge: ['#fdfdff', '#d6d7dc', '#babdc6', '#a5a9b5'],
   tint: ['#f3f1ff', '#e7e4ff', '#d8d2ff'],
   dark: ['#e9ebf1', '#e1e3eb', '#d3d5df'],
+  candidate: ['#c97b32', '#a45a1e', '#8d451a'],
   down: ['#9384ff', '#735cf5', '#6245e0'],
   held: ['#b8f5e4', '#92e9d4', '#69d9c1'],
   off: ['#d7d9de', '#c7cad2', '#b9bec7'],
@@ -42,6 +43,7 @@ export type Props = {
   lights?: boolean
   active?: number[]
   selected?: number[]
+  possible?: number[]
   held?: number[]
   chord?: number[]
   diff?: number[]
@@ -77,6 +79,7 @@ export default function Board({
   lights,
   active,
   selected = [],
+  possible = [],
   held = [],
   chord = [],
   diff,
@@ -145,26 +148,30 @@ export default function Board({
         const inherited = c.layer !== layer,
           off = c.raw === '&none',
           isHeld = held.includes(k),
-          lit = selected.includes(k) || chord.includes(k),
+          definite = selected.includes(k) || chord.includes(k),
+          candidate = !definite && !isHeld && possible.includes(k),
+          lit = definite || candidate,
           changed = diff?.includes(k)
         const rgbColor = lights && (providedCells ? colors?.[k] : rgb[layer]?.[k])
         const hasRGB = rgbColor && rgbColor !== '#000000'
         const tap = legends[k] || (raw ? p.id.slice(3) : c.tap)
         const sub = raw ? p.id.slice(0, 2) : holds && !legends[k] && c.hold
         const isThumb = p.rot !== 0
-        const shade = lit
-          ? 'down'
-          : isHeld
-            ? 'held'
-            : changed || hint.includes(k)
-              ? 'tint'
-              : off
-                ? 'off'
-                : isThumb || k === 64 || k === 79
-                  ? 'tint'
-                  : k < 10 || c.raw.startsWith('&mo ')
-                    ? 'dark'
-                    : 'face'
+        const shade = candidate
+          ? 'candidate'
+          : lit
+            ? 'down'
+            : isHeld
+              ? 'held'
+              : changed || hint.includes(k)
+                ? 'tint'
+                : off
+                  ? 'off'
+                  : isThumb || k === 64 || k === 79
+                    ? 'tint'
+                    : k < 10 || c.raw.startsWith('&mo ')
+                      ? 'dark'
+                      : 'face'
         const ty = sub ? -1 : 10
         const angle = p.rot
         return (
@@ -180,7 +187,15 @@ export default function Board({
             }
             role={onInspect ? 'button' : undefined}
             tabIndex={onInspect ? (focus.current === k ? 0 : -1) : undefined}
-            aria-label={p.id + ' · ' + tap + (sub ? ' ' + sub : '') + ' · ' + c.detail}
+            aria-label={
+              p.id +
+              ' · ' +
+              tap +
+              (sub ? ' ' + sub : '') +
+              ' · ' +
+              c.detail +
+              (candidate ? ' · possible match' : '')
+            }
             aria-pressed={onInspect ? lit || isHeld : undefined}
             onPointerEnter={(e) => {
               if (e.pointerType === 'mouse') onHover?.(k)
