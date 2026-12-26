@@ -2,6 +2,8 @@
 
 [Glove80 Explorer](../README.md) / How-to guides
 
+[Open the Explorer](https://frangonf.github.io/glove80-explorer/) to follow these steps. You can try the [gallery](https://frangonf.github.io/glove80-explorer/?tool=gallery) or use your own files in **Import**.
+
 ## See what the computer receives
 
 1. Choose your OS, base and active layer. Click **Test keys** and type `a/s`. Each press lights the matching positions without opening search. Try holding two letters together.
@@ -82,17 +84,19 @@ Select **3D** and drag the board to orbit. Hold Shift while dragging or use the 
 - Use **Profile** with **Palm rests** to see how the finger rows curve.
 - Use **Rear** to see the ports or **Underside** to see the mounting points.
 - Choose **Explode** to [separate the caps, switches and chassis](exploded.jpg). Choose it again to reassemble them.
-- In **3D settings**, enable **Show hands** and **Follow active keys**, then play a guide. Hold a layer key with **X-ray on hold** enabled to see the layer beneath it.
+- In **3D settings**, enable **Show hands** and **Follow active keys**, then play a guide to [see each reach](hands.png). Choose **Close guide** and return to **Explore**. Enable **X-ray on hold** in **3D settings**, then hold a layer key to see the layer beneath it.
 - Try **Tenting**, **Extra split**, **Switch color**, **Keycaps** and **RGB glow**. Choose **Layer stack** to page through up to three layers at a time. Select a sheet to open its layer.
 - Use **Reset camera** to return to **Perspective**. Reset magnification separately with the percentage button.
 
 ## Simulate the LEDs
 
+[Try Swirl at 84% brightness](https://frangonf.github.io/glove80-explorer/?model=3d&rgb=swirl&brightness=84&saturation=100) or [start on QWERTY](https://frangonf.github.io/glove80-explorer/) to use the firmware defaults. For manual key presses, use **Explore** with guides and tools closed.
+
 1. Open **3D** and choose **LEDs** beside the lightbulb or **3D settings** → **Simulate LEDs**. On a phone, use the lightbulb. The first activation starts **Swirl** at 16% brightness. If you prefer reduced motion, press **Play LED animation** to start it.
 2. Select **Solid** to change the hue, then move **Saturation** and **Brightness**. Use the minus and plus buttons for the same increments as the keyboard. Use the power button to turn the light off and back on without losing your settings.
 3. Choose **Layer** on macOS QWERTY. Toggle **Caps** to see the left thumb indicator change. Hold Backspace to see Cursor’s LED map. Linux layers in this snapshot have no dedicated maps. Use **Swirl** or **Solid** to preview lighting there.
-4. Open **22 System** or **31 Magic**. Press the virtual **RGB**, **Bri+**, **Hue+** and **FX →** keys to drive the same controls. **Tools** → **Simulate** lets you replay those commands and rewind their settings.
-5. Tap either **RGB / Magic** key on QWERTY or choose **Magic status** for a ten-second example of the left half’s status display. It works even with LEDs off. Hold the key for 200 ms to reach the Magic layer instead. It uses example charge levels of 80% and 60% with USB active. Choose it again to dismiss it.
+4. Open [22 System](https://frangonf.github.io/glove80-explorer/?model=3d&layer=22&rgb=solid&brightness=70) or **31 Magic**. On Linux, use **54 System** or **63 Magic**. Press the virtual **RGB**, **Bri+**, **Hue+** and **FX →** keys to drive the same controls. **Tools** → **Simulate** lets you replay those commands and rewind their settings.
+5. Return to QWERTY. Tap either on-screen **RGB / Magic** key to show the left half’s status display for ten seconds, even with LEDs off. Tapping the key again extends the display. Select **Magic status** in the LED panel to dismiss it. The example uses 80% and 60% charge with USB active. Hold the key for 200 ms to open the Magic layer.
 
 ![A simulated rainbow lights the Glove80 keycaps and switch housings in the 3D view.](leds.png)
 
@@ -104,7 +108,7 @@ Each setting affects this browser view. The app has no connection to the physica
 
 Open a built-in guide and select **Copy link**. For a camera preset, select the angle and copy the browser address. The link opens the guide at step one. Free rotation, pan and zoom are local to the current view.
 
-A localhost link only works on a machine serving the app at that address. To share with someone else, use a [hosted static build](maintaining.md#serve-a-static-build). Imported layouts stay in the tab and are absent from share links.
+A localhost link only works on a machine serving the app at that address. To share with someone else, copy the link from the [public Explorer](https://frangonf.github.io/glove80-explorer/) or [host your own build](maintaining.md#serve-a-static-build). Imported layouts stay in the tab and are absent from share links.
 
 ## Embed or download a guide
 
@@ -114,7 +118,7 @@ A localhost link only works on a machine serving the app at that address. To sha
 
 ## Use the Explorer offline
 
-Open the production site over HTTPS or localhost. Allow the first load to finish, then reload once without a connection. Use your browser’s install or **Add to Home Screen** command if available. To pick up a new version, revisit online, close all Explorer tabs and the installed app, then reopen. Source links to GitHub require a connection.
+Open the [public Explorer](https://frangonf.github.io/glove80-explorer/) or serve a production build over HTTPS or localhost. Allow the first load to finish, then reload once without a connection. Use your browser’s install or **Add to Home Screen** command if available. To pick up a new version, revisit online, close all Explorer tabs and the installed app, then reopen. Source links to GitHub require a connection.
 
 ## Print a cheat sheet
 
