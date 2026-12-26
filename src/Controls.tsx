@@ -8,6 +8,7 @@ import {
   Search as SearchIcon,
   X,
 } from 'lucide-react'
+import { isEditing } from './live/Live'
 import { groups, layerId, layers, search, type Result } from './model'
 
 export function Search({
@@ -28,6 +29,7 @@ export function Search({
   const options = open ? search(index, query, base) : []
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
+      if (isEditing(e.target) && e.target !== input.current) return
       if (
         (e.key === '/' && document.activeElement?.tagName !== 'INPUT') ||
         ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')
