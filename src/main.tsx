@@ -52,6 +52,7 @@ import { useLive } from './live/Live'
 
 import { Tools, tools, type Tool, type Frame } from './Tools'
 import type { SimulatorRef } from './sim/Simulator'
+const Study = lazy(() => import('./study/Study').then((m) => ({ default: m.Study })))
 const Simulator = lazy(() => import('./sim/Simulator').then((m) => ({ default: m.Simulator })))
 
 const modes = ['Explore', 'Combos', 'Compare', 'Cheat sheet'] as const
@@ -102,6 +103,10 @@ function App() {
     return t && Object.hasOwn(tools, t) && !initialView && !param.has('action') ? (t as Tool) : null
   })
   const [frame, setFrame] = useState<Frame | null>(null)
+  const [attempt, setAttempt] = useState<{ input: number | null; hit: number }>({ input: null, hit: 0 })
+  function attemptKey(k: number) {
+    setAttempt((old) => ({ input: k, hit: old.hit + 1 }))
+  }
   const sim = useRef<SimulatorRef>(null)
   const [serial, setSerial] = useState(0)
   const [local, setLocal] = useState<ImportedLayout>()
@@ -148,6 +153,7 @@ function App() {
     frame?.cells ?? positions.map((_, k) => resolve(shown, k)),
     table[base],
     !!local || importing || help || view === 3,
+    tool === 'practice' ? attemptKey : undefined,
   )
   const chord = view === 1 ? combos[combo] : undefined
   const diffs =
@@ -268,6 +274,7 @@ function App() {
     setFull(false)
   }
   function inspect(k: number) {
+    if (tool === 'practice') return attemptKey(k)
     if (tool === 'simulate') return sim.current?.tap(k)
     if (tool) return
     if (current && guide && current.keys.includes(k) && step + 1 < guide.steps.length) {
@@ -652,6 +659,9 @@ function App() {
             {tool && (
               <div className="tool-area">
                 <Suspense fallback={<div className="tool-loading">Loading {tools[tool][0]}…</div>}>
+                  {(tool === 'write' || tool === 'practice' || tool === 'analyze') && (
+                    <Study mode={tool} base={base} onFrame={setFrame} {...attempt} />
+                  )}
                   {tool === 'simulate' && (
                     <Simulator
                       key={base + '-' + layer}

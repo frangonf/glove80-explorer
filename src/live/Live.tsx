@@ -13,13 +13,13 @@ export function isEditing(target: EventTarget | null) {
   )
 }
 
-export function useLive(row: Cell[], base: Cell[], disabled = false) {
+export function useLive(row: Cell[], base: Cell[], disabled = false, onMatch?: (k: number) => void) {
   const [enabled, setEnabled] = useState(true)
   const [testing, setTesting] = useState(false)
   const [help, setHelp] = useState(false)
   const [active, setActive] = useState<ReturnType<typeof hostMatch>[]>([])
-  const current = useRef({ row, base })
-  current.current = { row, base }
+  const current = useRef({ row, base, onMatch })
+  current.current = { row, base, onMatch }
   const test = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     setActive([])
@@ -73,7 +73,20 @@ export function useLive(row: Cell[], base: Cell[], disabled = false) {
       if (!code || e.key === 'Process') return
       clearTimeout(timers.get(code))
       if (!e.repeat || !down.has(code)) {
-        down.set(code, hostMatch(e, current.current.row, current.current.base))
+        const result = hostMatch(e, current.current.row, current.current.base)
+        down.set(code, result)
+        if (
+          !e.repeat &&
+          result.keys.length === 1 &&
+          !result.possible &&
+          !(
+            e.target instanceof Element &&
+            e.target.closest('button, a, [role=button]') &&
+            !testing &&
+            ['Enter', ' '].includes(e.key)
+          )
+        )
+          current.current.onMatch?.(result.keys[0])
         update()
       }
       // Some OS shortcuts consume keyup. Avoid a permanently lit modifier.
