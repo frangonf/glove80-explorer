@@ -1,0 +1,51 @@
+[settings]
+experimental = true
+lockfile = true
+minimum_release_age = "1d"
+
+[tools]
+node = "26.15.1"
+pnpm = "12.30.1"
+
+[tasks.setup]
+description = "Install dependencies from the pnpm lockfile"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.dev]
+description = "Start the Vite development server"
+run = "pnpm dev"
+
+[tasks.check]
+description = "Check formatting, lint, run unit tests and build"
+run = "pnpm check"
+
+[tasks.build]
+description = "Type-check and build the static site in dist"
+run = "pnpm build"
+
+[tasks.preview]
+description = "Serve the production build locally"
+run = "pnpm preview"
+
+[tasks.test]
+description = "Run unit tests"
+run = "pnpm test"
+
+[tasks.e2e]
+alias = "test:e2e"
+description = "Run the Playwright browser tests"
+run = "pnpm test:e2e"
+
+[tasks.lint]
+description = "Lint the application and tests"
+run = "pnpm lint"
+
+[tasks.format]
+alias = "fmt"
+description = "Format project files"
+run = "pnpm format"
+
+[tasks.sync]
+alias = "sync:firmware"
+description = "Regenerate the keymap and Unicode data from the main branch of ../zmk"
+run = "pnpm sync:firmware"
