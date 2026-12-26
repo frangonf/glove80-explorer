@@ -1,0 +1,15 @@
+{
+  "name": "Glove80 Explorer",
+  "short_name": "Glove80",
+  "description": "Explore Glove80 keymaps, practice chords and trace gestures.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#6048e9",
+  "background_color": "#fafafd",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

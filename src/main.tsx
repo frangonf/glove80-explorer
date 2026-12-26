@@ -48,6 +48,7 @@ import {
   type Result,
 } from './model'
 import './app.css'
+import './offline'
 import { useLive } from './live/Live'
 import { Embed, OpenExplorer, embedded, shareUrl } from './Embed'
 
