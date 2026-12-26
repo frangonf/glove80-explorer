@@ -1,0 +1,49 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync, statSync } from 'node:fs'
+
+test('embed code opens a compact, interactive guide without keyboard tracking', async ({ page }) => {
+  await page.goto('/?action=previous-tab&os=linux&extra=private')
+  await page.getByRole('button', { name: 'Embed this view' }).click()
+  const code = await page.getByLabel('Embed code').inputValue()
+  expect(code).not.toContain('private')
+  expect(code).toContain('embed=1')
+  await page.getByRole('button', { name: 'Close embed' }).click()
+  await page.setContent(code)
+  const frame = page.frameLocator('iframe')
+  await expect(frame.getByLabel('Guide speed')).toBeVisible()
+  await expect(frame.getByRole('button', { name: 'Live keys' })).toHaveCount(0)
+  await expect(frame.getByLabel('Import layout')).toHaveCount(0)
+  await frame.getByRole('button', { name: 'macOS', exact: true }).click()
+  const full = frame.getByRole('link', { name: 'Open Explorer' })
+  await expect(full).toHaveAttribute('href', /action=previous-tab/)
+  await expect(full).not.toHaveAttribute('href', /embed=|os=linux/)
+  await expect(frame.locator('.stage [data-pos]')).toHaveCount(80)
+})
+test('download the walkthrough poster and a playable silent guide', async ({ page }) => {
+  test.setTimeout(80000)
+  await page.goto('/?action=previous-tab')
+  await page.getByText('Export guide', { exact: true }).click()
+  const [poster] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByText('Download SVG poster').click(),
+  ])
+  const svg = readFileSync(await poster.path(), 'utf8')
+  expect(svg).toContain('<svg')
+  expect(svg).toContain('Tab')
+  const [recording] = await Promise.all([
+    page.waitForEvent('download', { timeout: 45000 }),
+    page.getByText('Export video', { exact: true }).click(),
+  ])
+  expect(recording.suggestedFilename()).toMatch(/\.(webm|mp4)$/)
+  expect(statSync(await recording.path()).size).toBeGreaterThan(10000)
+  const dimensions = await page.locator('.guide-export a').evaluate(
+    (link) =>
+      new Promise<number[]>((resolve, reject) => {
+        const video = document.createElement('video')
+        video.onloadeddata = () => resolve([video.videoWidth, video.videoHeight])
+        video.onerror = () => reject(video.error?.message)
+        video.src = (link as HTMLAnchorElement).href
+      }),
+  )
+  expect(dimensions).toEqual([1920, 1080])
+})
