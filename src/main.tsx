@@ -48,6 +48,7 @@ import {
   type Result,
 } from './model'
 import './app.css'
+import { useLive } from './live/Live'
 
 const modes = ['Explore', 'Combos', 'Compare', 'Cheat sheet'] as const
 const icons = [Keyboard, Waypoints, GitCompareArrows, Printer]
@@ -128,6 +129,11 @@ function App() {
   const active = stack(base, layer).concat(presses.map((p) => p.layer).filter((n) => n >= 0))
   const visible = current?.layer ?? Math.max(...active)
   const shown = current ? stack(visible % 32 < 7 ? visible : base, visible) : active
+  const live = useLive(
+    positions.map((_, k) => resolve(shown, k)),
+    table[base],
+    !!local || importing || help || view === 3,
+  )
   const chord = view === 1 ? combos[combo] : undefined
   const diffs =
     view === 2
@@ -433,6 +439,7 @@ function App() {
           <Dimension three={three} set={setThree} />
           <OsPicker linux={linux} onChange={switchOs} />
         </div>
+        {view !== 3 && <div className="workbar">{live.control}</div>}
         {view === 3 ? (
           <Print
             base={base}
@@ -525,9 +532,9 @@ function App() {
                     onInspect={inspect}
                     onPress={press}
                     onRelease={release}
-                    selected={
-                      current?.kind === 'Release' ? [] : (current?.keys ?? (key >= 0 ? [key] : []))
-                    }
+                    selected={live.keys.concat(
+                      current?.kind === 'Release' ? [] : (current?.keys ?? (key >= 0 ? [key] : [])),
+                    )}
                     held={current?.held ?? presses.map((p) => p.key)}
                     chord={chord?.keys ?? (current?.kind === 'Chord' ? current.keys : [])}
                     diff={diffs}

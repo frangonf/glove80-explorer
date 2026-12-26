@@ -15,6 +15,7 @@ import {
   Upload,
   X,
 } from 'lucide-react'
+import { useLive } from './live/Live'
 import { Search } from './Controls'
 import { Scene, Dimension } from './Scene'
 import Board from './Board'
@@ -59,6 +60,7 @@ export default function Imported({ data, dark, theme, three, setThree, replace, 
       }),
     [rows, visible, path],
   )
+  const live = useLive(cells, rows[0])
   const palette = cells.map((c, k) => data.layers[c.layer].decorations?.[k]?.color ?? '#000000')
   const hasColors = palette.some((color) => color !== '#000000')
   const chord = combos[combo]
@@ -203,6 +205,7 @@ export default function Imported({ data, dark, theme, three, setThree, replace, 
           <Search imported base={layer} index={index} onChoose={pick} />
           <Dimension three={three} set={setThree} />
         </div>
+        <div className="workbar">{live.control}</div>
         <section className="stage" aria-label="Imported keyboard">
           <div className="stage-head">
             {path.length > 1 && (
@@ -293,7 +296,7 @@ export default function Imported({ data, dark, theme, three, setThree, replace, 
                 holds={holds}
                 raw={raw}
                 held={hold ? [hold.k] : []}
-                selected={selected ? [key] : []}
+                selected={live.keys.concat(selected ? [key] : [])}
                 chord={chord?.keys}
                 onHover={setHover}
                 onPress={down}
