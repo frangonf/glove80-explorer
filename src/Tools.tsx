@@ -9,6 +9,7 @@ export const tools = {
   analyze: ['Analyze', 'Compare effort across seven base layouts'],
   graph: ['Layer graph', 'Trace transitions and find paths'],
   history: ['Revisions', 'Compare layouts and replay changes'],
+  gallery: ['Gallery', 'Open layouts by MoErgo and Sunaku'],
   simulate: ['Simulate', 'Test a gesture and rewind the event timeline'],
 }
 export type Tool = keyof typeof tools

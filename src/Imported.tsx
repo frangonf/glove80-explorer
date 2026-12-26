@@ -24,6 +24,7 @@ import { importedData, isMomentary } from './importModel'
 import type { ImportedLayout } from './importTypes'
 
 type Props = {
+  gallery: boolean
   data: ImportedLayout
   dark: boolean
   theme: () => void
@@ -33,7 +34,16 @@ type Props = {
   close: () => void
 }
 
-export default function Imported({ data, dark, theme, three, setThree, replace, close }: Props) {
+export default function Imported({
+  data,
+  gallery,
+  dark,
+  theme,
+  three,
+  setThree,
+  replace,
+  close,
+}: Props) {
   const { rows, index, combos } = useMemo(() => importedData(data), [data])
   const [path, setPath] = useState([0])
   const layer = path[path.length - 1]
@@ -182,16 +192,16 @@ export default function Imported({ data, dark, theme, three, setThree, replace, 
           <button
             className="icon"
             onClick={close}
-            title="Return to Fran’s layout"
-            aria-label="Return to Fran’s layout"
+            title={gallery ? 'Return to gallery' : 'Return to Fran’s layout'}
+            aria-label={gallery ? 'Return to gallery' : 'Return to Fran’s layout'}
           >
             <ArrowLeft />
           </button>
           <div>
             <h2>{data.name}</h2>
             <small>
-              Local file · {rows.length} {rows.length === 1 ? 'layer' : 'layers'} · {combos.length}{' '}
-              combos
+              {gallery ? 'Gallery' : 'Local file'} · {rows.length}{' '}
+              {rows.length === 1 ? 'layer' : 'layers'} · {combos.length} combos
             </small>
           </div>
           <button className="secondary" onClick={close}>

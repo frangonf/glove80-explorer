@@ -1,0 +1,28 @@
+Glorious Engrammer v42-rc6 and v52 by Sunaku
+ISC License
+
+Copyright 2023 Suraj N. Kurapati <https://github.com/sunaku>
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+The gallery retains the editor's layer bindings, names, labels, descriptions,
+background colors and editor-defined combos. It omits custom behavior code,
+custom device-tree code and configuration metadata.
+
+v42-rc6
+https://github.com/sunaku/glove80-keymaps/blob/22489db99bcb5d643519402caeeff3d8db767a72/keymap.json
+https://github.com/sunaku/glove80-keymaps/blob/22489db99bcb5d643519402caeeff3d8db767a72/README.md#license
+
+v52
+https://github.com/sunaku/glove80-keymaps/blob/7d8c0076308c5649614317fd8c6b53b800c46719/keymap.json
+https://github.com/sunaku/glove80-keymaps/blob/7d8c0076308c5649614317fd8c6b53b800c46719/README.md#license
