@@ -49,9 +49,11 @@ import {
 } from './model'
 import './app.css'
 import { useLive } from './live/Live'
+import { Embed, OpenExplorer, embedded, shareUrl } from './Embed'
 
 import { Tools, tools, type Tool, type Frame } from './Tools'
 import type { SimulatorRef } from './sim/Simulator'
+const GuideExport = lazy(() => import('./export/GuideExport').then((m) => ({ default: m.GuideExport })))
 const Study = lazy(() => import('./study/Study').then((m) => ({ default: m.Study })))
 const Atlas = lazy(() => import('./atlas/Atlas').then((m) => ({ default: m.Atlas })))
 const Simulator = lazy(() => import('./sim/Simulator').then((m) => ({ default: m.Simulator })))
@@ -87,10 +89,12 @@ function readPins() {
 }
 const initialBase = (param.get('os') === 'linux' ? 32 : 0) + number('base', 6, 0)
 const initialLayer = number('layer', 31, initialBase % 32)
-const initialView = Math.max(
-  0,
-  modes.findIndex((m) => m.toLowerCase() === param.get('view')),
-)
+const initialView = embedded
+  ? 0
+  : Math.max(
+      0,
+      modes.findIndex((m) => m.toLowerCase() === param.get('view')),
+    )
 type Press = {
   cell: (typeof table)[number][number]
   key: number
@@ -99,9 +103,12 @@ type Press = {
   long: boolean
 }
 function App() {
+  const [fullLink, setFullLink] = useState(() => shareUrl(false))
   const [tool, setTool] = useState<Tool | null>(() => {
     const t = param.get('tool')
-    return t && Object.hasOwn(tools, t) && !initialView && !param.has('action') ? (t as Tool) : null
+    return !embedded && t && Object.hasOwn(tools, t) && !initialView && !param.has('action')
+      ? (t as Tool)
+      : null
   })
   const [frame, setFrame] = useState<Frame | null>(null)
   const [attempt, setAttempt] = useState<{ input: number | null; hit: number }>({ input: null, hit: 0 })
@@ -165,7 +172,7 @@ function App() {
   const live = useLive(
     frame?.cells ?? positions.map((_, k) => resolve(shown, k)),
     table[base],
-    !!local || importing || help || view === 3,
+    embedded || !!local || importing || help || view === 3,
     tool === 'practice' ? attemptKey : undefined,
   )
   const chord = view === 1 ? combos[combo] : undefined
@@ -202,6 +209,7 @@ function App() {
   }, [pins])
   useEffect(() => {
     const q = new URLSearchParams()
+    if (embedded) q.set('embed', '1')
     if (three) {
       q.set('model', '3d')
       const previous = new URLSearchParams(location.search)
@@ -219,6 +227,7 @@ function App() {
     if (guide) q.set('action', guide.id)
     if (view === 1) q.set('combo', String(combo))
     history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''))
+    if (embedded) setFullLink(shareUrl(false))
   }, [base, layer, view, key, guide, combo, linux, three, tool])
   useEffect(() => {
     if (!playing || !guide) return
@@ -441,71 +450,78 @@ function App() {
   return (
     <>
       {importBox}
-      <header>
-        <div className="wrap header-inner">
-          <button
-            className="brand"
-            onClick={() => {
-              mode(0)
-              open(base)
-              setZoom(100)
-              setHand(0)
-            }}
-          >
-            <img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
-            <span>
-              Glove80 <b>Explorer</b>
-            </span>
-          </button>
-          <nav aria-label="Explorer views">
-            {modes.map((m, i) => {
-              const Icon = icons[i]
-              return (
-                <button key={m} aria-current={view === i ? 'page' : undefined} onClick={() => mode(i)}>
-                  <Icon size={17} />
-                  {m}
-                  {i === 3 && !!links.length && <sup>{links.length}</sup>}
-                </button>
-              )
-            })}
-          </nav>
-          <div className="actions">
+      {!embedded && (
+        <header>
+          <div className="wrap header-inner">
             <button
-              className="import-trigger"
-              aria-label="Import layout"
-              title="Import layout"
-              onClick={() => setImporting(true)}
+              className="brand"
+              onClick={() => {
+                mode(0)
+                open(base)
+                setZoom(100)
+                setHand(0)
+              }}
             >
-              <Upload size={17} />
-              <span>Import</span>
+              <img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
+              <span>
+                Glove80 <b>Explorer</b>
+              </span>
             </button>
-            <button
-              className="icon"
-              title="How to use"
-              aria-label="How to use"
-              onClick={() => setHelp(true)}
-            >
-              <CircleHelp />
-            </button>
-            <button
-              className="icon"
-              aria-label={dark ? 'Use light theme' : 'Use dark theme'}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </button>
+            <nav aria-label="Explorer views">
+              {modes.map((m, i) => {
+                const Icon = icons[i]
+                return (
+                  <button key={m} aria-current={view === i ? 'page' : undefined} onClick={() => mode(i)}>
+                    <Icon size={17} />
+                    {m}
+                    {i === 3 && !!links.length && <sup>{links.length}</sup>}
+                  </button>
+                )
+              })}
+            </nav>
+            <div className="actions">
+              <button
+                className="import-trigger"
+                aria-label="Import layout"
+                title="Import layout"
+                onClick={() => setImporting(true)}
+              >
+                <Upload size={17} />
+                <span>Import</span>
+              </button>
+              <button
+                className="icon"
+                title="How to use"
+                aria-label="How to use"
+                onClick={() => setHelp(true)}
+              >
+                <CircleHelp />
+              </button>
+              <button
+                className="icon"
+                aria-label={dark ? 'Use light theme' : 'Use dark theme'}
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <Sun /> : <Moon />}
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
-      <main className="wrap">
+        </header>
+      )}
+      <main className={embedded ? 'wrap embed-view' : 'wrap'}>
         <div className="toolbar">
-          <Search base={base} index={index} onChoose={searchPick} />
+          {embedded ? (
+            <OpenExplorer href={fullLink} />
+          ) : (
+            <Search base={base} index={index} onChoose={searchPick} />
+          )}
           <Dimension three={three} set={setThree} />
           <OsPicker linux={linux} onChange={switchOs} />
         </div>
-        {view !== 3 && (
+        {!embedded && view !== 3 && (
           <div className="workbar">
             {live.control}
+            {!tool && view === 0 && <Embed />}
             <Tools value={tool} choose={pickTool} />
           </div>
         )}
@@ -720,6 +736,11 @@ function App() {
                 close={clear}
               />
             )}
+            {guide && !embedded && (
+              <Suspense fallback={null}>
+                <GuideExport guide={guide} base={base} />
+              </Suspense>
+            )}
             {selected && !guide && (
               <Inspector
                 base={base}
@@ -731,7 +752,9 @@ function App() {
                 compare={view === 2}
               />
             )}
-            {view === 0 && !tool && !guide && !selected && <Suggestions base={base} choose={choose} />}
+            {!embedded && view === 0 && !tool && !guide && !selected && (
+              <Suggestions base={base} choose={choose} />
+            )}
             {view === 1 && (
               <Chords
                 base={base}
@@ -747,14 +770,16 @@ function App() {
           </>
         )}
       </main>
-      <footer className="wrap">
-        <span>
-          80 keys <b>·</b> 64 layers <b>·</b> 20 combos
-        </span>
-        <a target="_blank" rel="noreferrer" href={'https://github.com/frangonf/zmk/tree/' + revision}>
-          <GitBranch size={13} /> frangonf/zmk <code>{revision.slice(0, 7)}</code>
-        </a>
-      </footer>
+      {!embedded && (
+        <footer className="wrap">
+          <span>
+            80 keys <b>·</b> 64 layers <b>·</b> 20 combos
+          </span>
+          <a target="_blank" rel="noreferrer" href={'https://github.com/frangonf/zmk/tree/' + revision}>
+            <GitBranch size={13} /> frangonf/zmk <code>{revision.slice(0, 7)}</code>
+          </a>
+        </footer>
+      )}
       {help && <Help close={() => setHelp(false)} />}
     </>
   )

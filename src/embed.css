@@ -1,0 +1,70 @@
+.embed-trigger,
+.open-explorer {
+  color: var(--muted);
+  gap: 6px;
+  min-height: 32px;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.open-explorer {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--accent);
+}
+.embed-trigger:hover,
+.open-explorer:hover {
+  color: var(--accent);
+  background: var(--soft);
+}
+.embed-dialog {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 24px;
+  border-radius: 18px;
+  width: min(92vw, 480px);
+  font-size: 14px;
+}
+.embed-dialog .icon {
+  float: right;
+}
+.embed-dialog p {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.embed-dialog textarea {
+  border-radius: 9px;
+  background: var(--soft);
+  padding: 10px;
+  width: 100%;
+  color: var(--ink);
+  font: 13px/1.5 monospace;
+  margin-bottom: 12px;
+}
+.embed-dialog [role='status'] {
+  padding-left: 12px;
+  font-size: 12px;
+}
+.embed-view .toolbar {
+  margin: 10px 0;
+}
+.embed-view {
+  padding-bottom: 12px;
+}
+@media (max-width: 650px) {
+  .embed-trigger span {
+    display: none;
+  }
+  .embed-trigger {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 470px) {
+  .embed-view .open-explorer {
+    flex-basis: 100%;
+  }
+}
