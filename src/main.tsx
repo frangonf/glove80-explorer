@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   CircleHelp,
@@ -50,6 +50,10 @@ import {
 import './app.css'
 import { useLive } from './live/Live'
 
+import { Tools, tools, type Tool, type Frame } from './Tools'
+import type { SimulatorRef } from './sim/Simulator'
+const Simulator = lazy(() => import('./sim/Simulator').then((m) => ({ default: m.Simulator })))
+
 const modes = ['Explore', 'Combos', 'Compare', 'Cheat sheet'] as const
 const icons = [Keyboard, Waypoints, GitCompareArrows, Printer]
 const param = new URLSearchParams(location.search)
@@ -93,6 +97,12 @@ type Press = {
   long: boolean
 }
 function App() {
+  const [tool, setTool] = useState<Tool | null>(() => {
+    const t = param.get('tool')
+    return t && Object.hasOwn(tools, t) && !initialView && !param.has('action') ? (t as Tool) : null
+  })
+  const [frame, setFrame] = useState<Frame | null>(null)
+  const sim = useRef<SimulatorRef>(null)
   const [serial, setSerial] = useState(0)
   const [local, setLocal] = useState<ImportedLayout>()
   const [importing, setImporting] = useState(false)
@@ -127,10 +137,15 @@ function App() {
   const current = guide?.steps[Math.min(step, guide.steps.length - 1)]
   const linux = base >= 32
   const active = stack(base, layer).concat(presses.map((p) => p.layer).filter((n) => n >= 0))
-  const visible = current?.layer ?? Math.max(...active)
-  const shown = current ? stack(visible % 32 < 7 ? visible : base, visible) : active
+  const visible = frame?.layer ?? current?.layer ?? Math.max(...active)
+  const shown =
+    tool === 'simulate' && frame && 'active' in frame
+      ? (frame.active as number[])
+      : current || frame
+        ? stack(visible % 32 < 7 ? visible : base, visible)
+        : active
   const live = useLive(
-    positions.map((_, k) => resolve(shown, k)),
+    frame?.cells ?? positions.map((_, k) => resolve(shown, k)),
     table[base],
     !!local || importing || help || view === 3,
   )
@@ -148,7 +163,7 @@ function App() {
             : [],
         )
       : undefined
-  const selected = key < 0 ? undefined : resolve(shown, key)
+  const selected = tool || key < 0 ? undefined : resolve(shown, key)
   const preview =
     hover === null ? null : (presses.find((p) => p.key === hover)?.cell ?? resolve(shown, hover))
   const glyph = guide?.id.startsWith('glyph-') ? glyphs[Number(guide.id.slice(6))] : null
@@ -176,6 +191,7 @@ function App() {
         if (value) q.set(field, value)
       }
     }
+    if (tool) q.set('tool', tool)
     if (linux) q.set('os', 'linux')
     if (base % 32) q.set('base', String(base % 32))
     if (view) q.set('view', modes[view].toLowerCase())
@@ -184,7 +200,7 @@ function App() {
     if (guide) q.set('action', guide.id)
     if (view === 1) q.set('combo', String(combo))
     history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''))
-  }, [base, layer, view, key, guide, combo, linux, three])
+  }, [base, layer, view, key, guide, combo, linux, three, tool])
   useEffect(() => {
     if (!playing || !guide) return
     if (step >= guide.steps.length - 1) {
@@ -205,6 +221,15 @@ function App() {
     window.addEventListener('blur', cancel)
     return () => window.removeEventListener('blur', cancel)
   }, [])
+  function pickTool(t: Tool | null) {
+    clear()
+    setFrame(null)
+    setView(0)
+    setTool(t)
+    setFull(false)
+    setHand(0)
+    setZoom(100)
+  }
   function clear() {
     setPlaying(false)
     setStep(0)
@@ -212,19 +237,27 @@ function App() {
     setKey(-1)
     setHover(null)
   }
-  function open(n: number, k = -1) {
-    clear()
-    if (n % 32 < 7) setBase(n)
-    else if (Math.floor(n / 32) !== Math.floor(base / 32)) setBase(n >= 32 ? 32 : 0)
-    setLayer(n)
-    setKey(k)
-  }
+  const open = useCallback(
+    (n: number, k = -1) => {
+      setFrame(null)
+      clear()
+      if (n % 32 < 7) setBase(n)
+      else if (Math.floor(n / 32) !== Math.floor(base / 32)) setBase(n >= 32 ? 32 : 0)
+      setLayer(n)
+      setKey(k)
+    },
+    [base],
+  )
   function mode(i: number) {
+    setTool(null)
+    setFrame(null)
     clear()
     setView(i)
     setFull(false)
   }
   function choose(g: Guide) {
+    setTool(null)
+    setFrame(null)
     clear()
     setHand(0)
     setZoom(100)
@@ -235,6 +268,8 @@ function App() {
     setFull(false)
   }
   function inspect(k: number) {
+    if (tool === 'simulate') return sim.current?.tap(k)
+    if (tool) return
     if (current && guide && current.keys.includes(k) && step + 1 < guide.steps.length) {
       setPlaying(false)
       setStep(step + 1)
@@ -273,6 +308,7 @@ function App() {
     open(r.layer!, r.key)
   }
   function switchOs(toLinux: boolean) {
+    setFrame(null)
     if (toLinux === linux) return
     const add = toLinux ? 32 : 0
     setBase((base % 32) + add)
@@ -281,11 +317,12 @@ function App() {
     setStep(0)
   }
   function press(k: number, pointer: number) {
+    if (tool === 'simulate') return sim.current?.press(k, pointer)
     const c = resolve(shown, k)
     const next = target(c)
     const p = { cell: c, key: k, layer: next, long: false, timer: 0 }
     pointers.current.set(pointer, p)
-    if (next < 0 || view !== 0 || guide || /^&(to|tog) /.test(c.raw)) return
+    if (tool || next < 0 || view !== 0 || guide || /^&(to|tog) /.test(c.raw)) return
     p.timer = window.setTimeout(
       () => {
         p.long = true
@@ -295,6 +332,7 @@ function App() {
     )
   }
   function release(pointer: number, cancelled = false) {
+    if (tool === 'simulate') return sim.current?.release(pointer, cancelled)
     const p = pointers.current.get(pointer)
     if (!p) return
     clearTimeout(p.timer)
@@ -308,7 +346,9 @@ function App() {
   useEffect(() => {
     function esc(e: KeyboardEvent) {
       if (e.key !== 'Escape' || help || importing || local) return
+      if (document.querySelector('dialog[open]')) return
       if (full) setFull(false)
+      else if (tool) pickTool(null)
       else if (key >= 0 || action) clear()
       else if (layer !== base) open(base)
       else if (view) mode(0)
@@ -327,32 +367,36 @@ function App() {
       : lights
         ? 'Configured RGB · locks off'
         : ''
-  const status = chord
-    ? chord.layers.includes(layer)
-      ? 'Press within ' + chord.ms + ' ms'
-      : 'Inactive on ' + layers[layer].name
-    : current
-      ? guide?.unavailable
-        ? 'Unavailable on this layer'
-        : current.kind + ' ' + current.label
-      : presses.length
-        ? 'Release to return'
-        : preview
-          ? positions[preview.k].id + ' · ' + preview.detail
-          : colorHint ||
-            (diffs
-              ? diffs.length + ' changed positions'
-              : scales[visible % 32]
-                ? 'Pointer speed ' + scales[visible % 32]
-                : three
-                  ? 'Drag to orbit · Select a key to inspect'
-                  : 'Click a key to inspect · Hold to preview layers')
+  const status =
+    frame?.status ||
+    (chord
+      ? chord.layers.includes(layer)
+        ? 'Press within ' + chord.ms + ' ms'
+        : 'Inactive on ' + layers[layer].name
+      : current
+        ? guide?.unavailable
+          ? 'Unavailable on this layer'
+          : current.kind + ' ' + current.label
+        : presses.length
+          ? 'Release to return'
+          : preview
+            ? positions[preview.k].id + ' · ' + preview.detail
+            : colorHint ||
+              (diffs
+                ? diffs.length + ' changed positions'
+                : scales[visible % 32]
+                  ? 'Pointer speed ' + scales[visible % 32]
+                  : three
+                    ? 'Drag to orbit · Select a key to inspect'
+                    : 'Click a key to inspect · Hold to preview layers'))
   const importBox = importing ? (
     <ImportDialog
       close={() => setImporting(false)}
       done={(layout) => {
         setImporting(false)
         setSerial((s) => s + 1)
+        setTool(null)
+        setFrame(null)
         setLocal(layout)
         setPlaying(false)
       }}
@@ -439,7 +483,12 @@ function App() {
           <Dimension three={three} set={setThree} />
           <OsPicker linux={linux} onChange={switchOs} />
         </div>
-        {view !== 3 && <div className="workbar">{live.control}</div>}
+        {view !== 3 && (
+          <div className="workbar">
+            {live.control}
+            <Tools value={tool} choose={pickTool} />
+          </div>
+        )}
         {view === 3 ? (
           <Print
             base={base}
@@ -456,7 +505,7 @@ function App() {
                 {visible !== layer && (
                   <div className="crumb">
                     <ChevronRight size={16} />
-                    {layers[visible].name}
+                    {frame?.layerName ?? layers[visible].name}
                   </div>
                 )}
                 {layer !== base && (
@@ -525,6 +574,8 @@ function App() {
                     base={base}
                     layer={visible}
                     active={shown}
+                    cells={frame?.cells}
+                    layerName={frame?.layerName}
                     holds={holds}
                     lights={lights}
                     raw={raw}
@@ -533,12 +584,13 @@ function App() {
                     onPress={press}
                     onRelease={release}
                     selected={live.keys.concat(
-                      current?.kind === 'Release' ? [] : (current?.keys ?? (key >= 0 ? [key] : [])),
+                      frame?.selected ??
+                        (current?.kind === 'Release' ? [] : (current?.keys ?? (key >= 0 ? [key] : []))),
                     )}
-                    held={current?.held ?? presses.map((p) => p.key)}
+                    held={frame?.held ?? current?.held ?? presses.map((p) => p.key)}
                     chord={chord?.keys ?? (current?.kind === 'Chord' ? current.keys : [])}
                     diff={diffs}
-                    legends={legends}
+                    legends={frame?.legends ?? legends}
                     hint={
                       view === 1
                         ? combos.flatMap((c) => c.keys)
@@ -549,7 +601,7 @@ function App() {
                           : []
                     }
                   />
-                  {!three && zoom === 100 && !hand && (
+                  {!tool && !three && zoom === 100 && !hand && (
                     <Focus
                       base={base}
                       guide={guide}
@@ -597,6 +649,21 @@ function App() {
                 </div>
               </div>
             </section>
+            {tool && (
+              <div className="tool-area">
+                <Suspense fallback={<div className="tool-loading">Loading {tools[tool][0]}…</div>}>
+                  {tool === 'simulate' && (
+                    <Simulator
+                      key={base + '-' + layer}
+                      ref={sim}
+                      base={base}
+                      layer={layer}
+                      onFrame={setFrame}
+                    />
+                  )}
+                </Suspense>
+              </div>
+            )}
             {guide && (
               <Walkthrough
                 base={base}
@@ -631,7 +698,7 @@ function App() {
                 compare={view === 2}
               />
             )}
-            {view === 0 && !guide && !selected && <Suggestions base={base} choose={choose} />}
+            {view === 0 && !tool && !guide && !selected && <Suggestions base={base} choose={choose} />}
             {view === 1 && (
               <Chords
                 base={base}
