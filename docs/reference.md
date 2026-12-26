@@ -48,7 +48,7 @@ Live keys start enabled on the standalone keyboard. They ignore editable fields,
 | **No matching key**    | The event reached this page and no supported binding matched                 |
 | No change              | The event might have been consumed before it reached the browser             |
 
-Releasing a key keeps its highlight for 145 ms. Losing focus clears active keys. A 15-second timeout clears keys whose release event never arrived. Only unique direct matches count during practice. The simulator replays on-screen presses and releases independently of live input.
+Most highlights remain for 145 ms after release. Releasing Meta (Command on macOS) or switching away from the window clears all highlights immediately. A 15-second timeout clears keys whose release event never arrived. Only unique direct matches count during practice. The simulator replays on-screen presses and releases independently of live input.
 
 - **Write** accepts 100,000 UTF-16 code units. A missing character gets a skipped step. Playback speeds range from 0.25× to 4×.
 - **Analyze** accepts a UTF-8 sample file up to 1 MiB. Travel is measured in key pitches on the flat plan. Presses include modifiers and layer holds.
@@ -99,13 +99,13 @@ MouseFine, MouseSlow, MouseFast and MouseWarp preview speeds of 1/16×, 1/4×, 4
 | Compiled firmware | `.uf2` files cannot be imported.                                                                                                                                                                              |
 
 - A layout must have 1 to 64 layers of exactly 80 bindings each. The readers accept up to 1,024 combos.
-- File selection accepts up to 150 source files totaling 8 MiB. The [worker](../src/import.worker.ts) has a ten-second parsing deadline.
+- File selection accepts up to 150 source files totaling 8 MiB. The [import dialog](../src/ImportDialog.tsx) stops the [parser worker](../src/import.worker.ts) after ten seconds.
 - Hold previews on imported keys use 200 ms. Custom bindings can appear as source labels. The reader does not evaluate arbitrary behavior code, fetch build dependencies or run Zephyr.
 - The [JSON reader](../src/parseMoergo.ts) ignores embedded device-tree definitions. The [ZMK reader](../src/parseZmk.ts) can skip unresolved combos. Check the import notes for omissions.
 
 ## Links and storage
 
-Append one of these query strings to the site’s base URL. Layer and base numbers in URLs are relative to the selected OS. For Linux, add 32 to the URL layer number to get the firmware layer.
+Append one of these query strings to the [public Explorer URL](https://frangonf.github.io/glove80-explorer/) or your own site’s base URL. Layer and base numbers in URLs are relative to the selected OS. For Linux, add 32 to the URL layer number to get the firmware layer.
 
 | Query                                              | Initial view                                          |
 | -------------------------------------------------- | ----------------------------------------------------- |

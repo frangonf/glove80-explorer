@@ -2,6 +2,8 @@
 
 Find a shortcut in a Glove80 keymap and see which keys to hold, tap and release.
 
+[Open Glove80 Explorer](https://frangonf.github.io/glove80-explorer/) · [Try a shortcut](https://frangonf.github.io/glove80-explorer/?action=previous-tab) · [See the LEDs in 3D](https://frangonf.github.io/glove80-explorer/?model=3d&rgb=swirl&brightness=84&saturation=100)
+
 ## Overview
 
 Search for `€`, `Ctrl+Shift+Tab` or `Caps Word`. Follow the highlighted keys on the [2D board](docs/euro.jpg) or rotate the [3D model](docs/glove80.jpg). Pin the gestures you want to remember and print them alongside a layer diagram.
@@ -14,9 +16,15 @@ Type with **Live keys** on to see the positions that match the browser’s key e
 
 ![A translucent left thumb holds Backspace in the Previous tab guide, revealing the Cursor layer on the 3D board](docs/hands.png)
 
+## Contents
+
+[Overview](#overview) · [Install](#install) · [Try a shortcut](#try-a-shortcut) · [Documentation](#documentation) · [Feedback](#feedback) · [License and credits](#license-and-credits)
+
 ## Install
 
-Install [mise](https://mise.jdx.dev/), open the project directory and review [mise.toml](mise.toml). The first two commands trust the project configuration and install the pinned [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/) versions. Setup installs dependencies in `node_modules/`.
+To use the [hosted Explorer](https://frangonf.github.io/glove80-explorer/), open it in your browser and [try a shortcut](#try-a-shortcut).
+
+To run a local copy, install [mise](https://mise.jdx.dev/), open the project directory and review [mise.toml](mise.toml). The first two commands trust the project configuration and install the pinned [Node.js](https://nodejs.org/), [pnpm](https://pnpm.io/) and workflow tools. Setup installs dependencies in `node_modules/`.
 
 ```sh
 mise trust
@@ -32,13 +40,13 @@ Open the local URL printed by [Vite](https://vite.dev/). Keep the terminal open 
 
 ## Try a shortcut
 
-1. Press `/`, type `Ctrl+Shift+Tab` and press Enter.
+1. In the [Explorer](https://frangonf.github.io/glove80-explorer/), press `/`, type `Ctrl+Shift+Tab` and press Enter.
 2. Select **Play** in **Previous tab**. Watch Backspace open Cursor, then watch the A and U positions change to Ctrl and Shift+Tab.
 3. Select **Replay** or click a numbered step to inspect it. Use **Pin to cheat sheet** to keep the instructions.
 
 For a second example, choose **Tools** → **Write**. Paste `¡Hola Fran! ¿Cuánto cuesta? 42€ 🚀` and select **Play**. Choose **3D settings** → **Show hands** in the 3D view to follow each reach.
 
-In **3D**, select **LEDs** to [simulate the keyboard lighting](docs/how-to.md#simulate-the-leds). Try **Solid** to adjust the hue or **Layer** to see how the colors change when you hold Backspace.
+Return to **Explore** with tools and guides closed. In **3D**, select **LEDs** to [simulate the keyboard lighting](docs/how-to.md#simulate-the-leds). Try **Solid** to adjust the hue or **Layer** to see how the colors change when you hold Backspace.
 
 Choose **Tools** → **Gallery** for MoErgo’s default layout, two Glorious Engrammer releases and a QWERTY combo example. To try the file reader, choose **Import** → **Try example**. The four-layer sample opens in the same tab.
 

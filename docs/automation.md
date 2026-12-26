@@ -9,11 +9,13 @@
 3. Require full commit SHAs. Allow GitHub-owned actions and only the third-party patterns `jdx/mise-action@*` and `pnpm/action-setup@*`. Run the [workflow checks](maintaining.md#check-a-change) before updating pins.
 4. Enable private vulnerability reports, Dependabot alerts and security updates, secret scanning and push protection. [Dependabot](../.github/dependabot.yml) checks npm and Actions weekly with a seven-day cooldown for version updates. Review changes manually.
 5. Protect `main` against deletion and force pushes without bypasses. Use a separate pull request rule that requires resolved discussions and dismisses stale approvals. Keep the repository administrator exception on the PR rule only.
-6. Once both jobs have run on `main`, require **Workflow policy** and **Check, build and test in Chromium** from GitHub Actions and require up-to-date branches. Enabling checks before the workflows reach the default branch can block earlier PRs.
+6. The `main-pr-policy` rule requires up-to-date branches and two GitHub Actions checks, **Workflow policy** and **Check, build and test in Chromium**. If you recreate this policy, let the jobs run on `main` before requiring them.
 
 ## Publish from main
 
-Set **Settings → Pages → Build and deployment → Source** to [GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Restrict the `github-pages` environment to `main`. Run **Actions → Check and publish Explorer → Run workflow** on `main` and open the URL in the deployment summary.
+[Glove80 Explorer](https://frangonf.github.io/glove80-explorer/) runs on GitHub Pages with HTTPS. The [deployment workflow](https://github.com/frangonf/glove80-explorer/actions/workflows/site.yml) publishes each passing build from `main`. To republish that branch, choose **Run workflow**, select `main` and open the site link in the deployment summary.
+
+If you need to restore the configuration, set **Settings → Pages → Build and deployment → Source** to [GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Restrict the `github-pages` environment to the `main` branch.
 
 [Vite](../vite.config.ts) uses relative asset paths, so the same build works under a repository path, at a user site root or on a [custom domain](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Configure a custom domain and HTTPS in Pages settings. The workflow needs no `CNAME` file or personal token.
 
