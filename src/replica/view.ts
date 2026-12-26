@@ -1,8 +1,16 @@
 import * as T from 'three'
-import { bodyFeet, capGeometry, caseAssembly, halfSpan } from './geometry'
+import { bodyFeet, capGeometry, caseAssembly, halfSpan, pitchMM } from './geometry'
 import { buildKeys, switches, type Face } from './key'
 
-export type Settings = {
+import { createHand } from './hands'
+import { createLayerStack, type LayoutLayer } from './layerStack'
+import { defaults, mount, stems, type Setup } from './setup'
+
+export type Settings = Setup & {
+  layers: LayoutLayer[]
+  layer: number
+  selected: number[]
+  held: number[]
   dark: boolean
   hand: number
   zoom: number
@@ -54,6 +62,9 @@ export function createView(
       half,
     ),
   )
+  const mounts = [mount(left, halves[0], false), mount(right, halves[1], true)]
+  let stack: ReturnType<typeof createLayerStack> | undefined
+  let hands: ReturnType<typeof createHand>[] = []
   scene.add(...halves)
   const shadows = scene.getObjectsByProperty('name', 'ground')
   const cameraState = home()
@@ -66,7 +77,18 @@ export function createView(
     fromElevation = 0
   let topDown = false
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  let settings: Settings = { hand: 0, zoom: 100, dark: false, expanded: false, rests: false }
+  let settings: Settings = {
+    ...defaults,
+    layers: [],
+    layer: 0,
+    held: [],
+    selected: [],
+    hand: 0,
+    zoom: 100,
+    dark: false,
+    expanded: false,
+    rests: false,
+  }
   let width = 0,
     height = 0,
     pending = 0,
@@ -76,27 +98,55 @@ export function createView(
   const pressed = new Set<number>()
   const pickables = () => keys.filter((key) => !settings.hand || settings.hand === 1 + Number(key.right))
 
+  let lift = 0,
+    liftFrom = 0,
+    liftTo = 0,
+    liftTime = 0
+  const follow = new T.Vector3(0, 0, 1)
+  let lastFrame = 0
+  const aiming = () => [...new Set([...pressed, ...settings.held, ...settings.selected])]
+  function aim() {
+    const now = performance.now()
+    const targets = aiming()
+    for (const hand of hands)
+      if (hand.root.visible && hand.aim(targets, settings.held, now)) invalidate()
+  }
   function draw() {
     pending = 0
     if (!width || !height || disposed) return
+    const now = performance.now()
+    const elapsed = now - lastFrame
+    lastFrame = now
     const { hand, zoom } = settings
+    const stacking = !!settings.layers.length
+    if (lift !== liftTo && !settings.expanded) {
+      const t = reduce.matches ? 1 : T.MathUtils.smootherstep(now - liftTime, 0, 220)
+      lift = T.MathUtils.lerp(liftFrom, liftTo, t)
+      keys.forEach((key) => key.xray(lift))
+      hands.forEach((h) => (h.root.position.y = lift * 0.78))
+      if (t < 1) invalidate()
+    }
+    for (const hand of hands) if (hand.root.visible && hand.draw(now, reduce.matches)) invalidate()
     if (animating) {
       const t = reduce.matches ? 1 : T.MathUtils.smootherstep(performance.now() - animationStart, 0, 410)
       const next = settings.expanded ? 1 : 0
       expanded = T.MathUtils.lerp(fromExpanded, next, t)
       cameraState.elevation = T.MathUtils.lerp(fromElevation, targetElevation, t)
       animating = t < 1
-      for (const bank of banks) bank.position.y = 1.42 * expanded
+      for (const bank of banks) bank.moving.position.y = 1.42 * expanded
       for (const key of keys) key.explode(expanded)
       keyLight.shadow.radius = 3 + expanded * 12
       renderer.shadowMap.needsUpdate = !animating
       if (animating) invalidate()
     }
     const { yaw, elevation, x, y } = cameraState
-    const target = new T.Vector3(hand === 0 ? 0 : hand === 1 ? -halfSpan / 2 : halfSpan / 2, 1.3, 0)
-    const distance = topDown ? 450 : hand ? 22 : 34
-    camera.near = distance - 16
-    camera.far = distance + 16
+    const span = halfSpan / 2 + settings.gap / (pitchMM * 2)
+    const target = stacking
+      ? new T.Vector3()
+      : new T.Vector3(hand === 0 ? 0 : hand === 1 ? -span : span, 1.3, 0)
+    const distance = stacking ? 63 : topDown ? 450 : hand ? 22 : 34 + settings.gap / pitchMM
+    camera.near = distance - 19
+    camera.far = distance + 19
     camera.position.setFromSphericalCoords(distance, Math.PI / 2 - elevation, yaw).add(target)
     // An explicit pitch keeps drag continuous through both vertical poles.
     camera.rotation.set(-elevation, yaw, 0, 'YXZ')
@@ -117,13 +167,19 @@ export function createView(
       p.project(camera)
       bounds.expandByPoint(new T.Vector2(p.x, p.y))
     }
-    const visible = pickables()
+    const visible = stacking ? [] : pickables()
+    if (stacking && stack)
+      for (const card of stack.group.children) {
+        if (card.visible)
+          for (const x of [-12.5, 12.5])
+            for (const y of [-4.7, 4.7]) include(sample.set(x, y, 0).applyMatrix4(card.matrixWorld))
+      }
     for (const { frame } of visible) {
       for (const x of [-0.54, 0.54])
         for (const z of [-0.54, 0.54]) {
           include(
             sample
-              .set(x, 0.511, z)
+              .set(x, 0.511 + lift * 0.78, z)
               .applyMatrix4(frame.matrixWorld)
               .addScaledVector(camera.up, expanded * 3.55),
           )
@@ -143,8 +199,14 @@ export function createView(
         const h = z < 1 ? 2.9 : 1.55
         include(sample.set(x - halfSpan, h, z - 4.1).applyMatrix4(side.matrixWorld))
       }
-      for (const [x, z] of bodyFeet)
-        include(sample.set(x - halfSpan, 0, z - 4.1).applyMatrix4(side.matrixWorld))
+      for (const [x, z] of bodyFeet) {
+        const extension = Math.tan(T.MathUtils.degToRad(settings.tent)) * (x - bodyFeet[0][0])
+        include(sample.set(x - halfSpan, -extension, z - 4.1).applyMatrix4(side.matrixWorld))
+      }
+      if (settings.hands && !settings.expanded) {
+        for (const x of [1.1, 5.4])
+          include(sample.set(x - halfSpan, 2.4, 6.51).applyMatrix4(side.matrixWorld))
+      }
       if (settings.rests)
         for (const x of [-0.25, 6.08])
           for (const h of [0, 1.2])
@@ -152,7 +214,36 @@ export function createView(
     }
     const size = bounds.getSize(new T.Vector2())
     const center = bounds.getCenter(new T.Vector2())
-    camera.zoom = Math.min(1.84 / size.x, (below ? 1.64 : 1.8) / size.y) * (zoom / 100)
+    const fit = Math.min(1.84 / size.x, (below ? 1.64 : 1.8) / size.y)
+    // Move the center as a fraction of the framing bounds. Include all
+    // selected keys so a bilateral chord never zooms onto only one hand.
+    const desired = new T.Vector3(0, 0, 1)
+    if (settings.follow && !stacking) {
+      const tracked = new T.Box2()
+      for (const k of [...settings.selected, ...settings.held]) {
+        const key = keys[k]
+        if (!key || !key.frame.parent?.visible) continue
+        const point = key.cap.getWorldPosition(sample).project(camera)
+        tracked.expandByPoint(new T.Vector2(point.x, point.y))
+      }
+      if (!tracked.isEmpty()) {
+        const focus = tracked.getCenter(new T.Vector2())
+        const extent = tracked.getSize(new T.Vector2())
+        const scale = Math.min(hand ? 1.46 : 1.76, 1.43 / (fit * Math.max(extent.x, extent.y)))
+        desired.set(
+          (focus.x - center.x) * fit * 0.83,
+          (focus.y - center.y) * fit * 0.83,
+          Math.max(1, scale),
+        )
+      }
+    }
+    if (follow.distanceTo(desired) > 0.001 && !reduce.matches && !stacking) {
+      follow.lerp(desired, 1 - Math.exp(-Math.min(elapsed, 80) / 95))
+      invalidate()
+    } else follow.copy(desired)
+    camera.zoom = fit * (stacking ? 1 : zoom / 100) * follow.z
+    center.x += follow.x / fit
+    center.y += follow.y / fit
     camera.setViewOffset(
       width,
       height,
@@ -162,6 +253,14 @@ export function createView(
       height,
     )
     renderer.render(scene, camera)
+    if (stacking && stack)
+      stack.group.children.forEach((card, i) => {
+        const button = buttons.children[i] as HTMLElement
+        if (!button || !card.visible) return
+        const pt = sample.set(-9.9, 0, 0.1).applyMatrix4(card.matrixWorld).project(camera)
+        button.style.transform =
+          'translate(' + ((pt.x + 1) * width) / 2 + 'px,' + ((1 - pt.y) * height) / 2 + 'px)'
+      })
     for (const { cap } of visible) {
       const button = buttons.children[cap.userData.key] as HTMLElement
       if (!button) continue
@@ -199,7 +298,12 @@ export function createView(
   invalidate(true)
   return {
     update(next: Settings, newFaces: Face[]) {
+      const stacking = !!next.layers.length
+      const moving = settings.tent !== next.tent || settings.gap !== next.gap
       const layout =
+        moving ||
+        !!settings.layers.length !== stacking ||
+        settings.hands !== next.hands ||
         settings.hand !== next.hand ||
         settings.rests !== next.rests ||
         settings.expanded !== next.expanded
@@ -207,11 +311,70 @@ export function createView(
         cameraState.x = cameraState.y = 0
         invalidate(layout)
       }
+      if (moving) {
+        mounts.forEach((position) => position(next.tent, next.gap))
+        const range = 12 + next.gap / (2 * pitchMM)
+        keyLight.shadow.camera.left = -range
+        keyLight.shadow.camera.right = range
+        keyLight.shadow.camera.updateProjectionMatrix()
+      }
+      if (next.stem !== settings.stem) {
+        banks.forEach((bank) => bank.red.color.set(stems[next.stem]))
+        invalidate()
+      }
+      if (stacking) {
+        if (!stack) {
+          stack = createLayerStack()
+          scene.add(stack.group)
+        }
+        if (stack.update(next.layers, next.layer, stack.hover, next.dark)) invalidate()
+      }
+      if (stack) stack.group.visible = stacking
+      if (stacking !== !!settings.layers.length) {
+        if (stacking) {
+          animating = false
+          keyLight.shadow.radius = 3
+          expanded = 0
+          for (const bank of banks) bank.moving.position.y = 0
+          for (const key of keys) key.explode(0)
+        }
+        Object.assign(cameraState, home())
+        topDown = false
+        if (stacking) Object.assign(cameraState, { yaw: -0.075, elevation: 0.34 })
+      }
+      if (next.hands && !hands.length) {
+        hands = [createHand(false), createHand(true)]
+        hands.forEach((hand, i) => halves[i].add(hand.root))
+      }
+      hands.forEach((hand) => {
+        hand.root.visible = next.hands && !next.expanded && !stacking
+        hand.root.position.y = lift * 0.78
+      })
+      if (
+        next.follow !== settings.follow ||
+        (next.follow &&
+          (next.selected.join() != settings.selected.join() || next.held.join() != settings.held.join()))
+      )
+        invalidate()
+      const showGhost = next.xray && next.held.length > 0 && !next.expanded && !stacking
+      const rising = showGhost && (!liftTo || next.layer !== settings.layer)
+      if (rising && faces.length && next.layer !== settings.layer) keys.forEach((key) => key.preserve())
+      if ((!showGhost && liftTo) || (rising && next.layer !== settings.layer && faces.length)) {
+        liftTime = performance.now()
+        liftFrom = lift
+        liftTo = Number(showGhost)
+        if (next.expanded) {
+          lift = 0
+          hands.forEach((hand) => (hand.root.position.y = 0))
+          keys.forEach((key) => key.xray(0))
+        }
+        invalidate()
+      }
       if (next.dark !== settings.dark) {
         fill.intensity = next.dark ? 0.91 : 1.04
         invalidate()
       }
-      if (settings.expanded !== next.expanded) {
+      if (settings.expanded !== next.expanded && !stacking) {
         animating = true
         topDown = false
         animationStart = performance.now()
@@ -221,10 +384,11 @@ export function createView(
         targetElevation = next.expanded ? 0.4 : home().elevation
       }
       rests.forEach((rest) => (rest.visible = next.rests))
-      halves[0].visible = next.hand !== 2
-      halves[1].visible = next.hand !== 1
+      halves[0].visible = !stacking && next.hand !== 2
+      halves[1].visible = !stacking && next.hand !== 1
       settings = next
       faces = newFaces
+      aim()
       refresh()
     },
     reveal(k: number) {
@@ -246,7 +410,25 @@ export function createView(
     press(k: number, down: boolean) {
       if (down) pressed.add(k)
       else pressed.delete(k)
+      aim()
       refresh()
+    },
+    layerAt(x: number, y: number) {
+      if (!stack?.group.visible) return null
+      const rect = canvas.getBoundingClientRect()
+      raycaster.setFromCamera(
+        new T.Vector2((2 * (x - rect.left)) / rect.width - 1, 1 - (2 * (y - rect.top)) / rect.height),
+        camera,
+      )
+      return stack.pick(raycaster)
+    },
+    highlight(id: number | null) {
+      if (
+        stack?.group.visible &&
+        id !== stack.hover &&
+        stack.update(settings.layers, settings.layer, id, settings.dark)
+      )
+        invalidate()
     },
     pick(x: number, y: number) {
       const rect = canvas.getBoundingClientRect()
@@ -264,7 +446,12 @@ export function createView(
       if (Math.sin(cameraState.elevation) < 0.72) {
         const occluders: T.Mesh[] = []
         scene.traverseVisible((obj) => {
-          if (obj instanceof T.Mesh && obj.name !== 'ground' && obj.userData.key === undefined)
+          if (
+            obj instanceof T.Mesh &&
+            !obj.userData.overlay &&
+            obj.name !== 'ground' &&
+            obj.userData.key === undefined
+          )
             occluders.push(obj)
         })
         raycaster.far = hit.distance
@@ -283,10 +470,19 @@ export function createView(
         topDown = false
         cameraState.yaw -= dx * 0.009
         cameraState.elevation += dy * 0.007
+        if (settings.layers.length) {
+          cameraState.yaw = T.MathUtils.clamp(cameraState.yaw, -0.78, 0.78)
+          cameraState.elevation = T.MathUtils.clamp(cameraState.elevation, 0.12, 0.87)
+        }
       }
       invalidate()
     },
     orient(angle: Angle) {
+      if (settings.layers.length) {
+        Object.assign(cameraState, home(), { yaw: -0.075, elevation: 0.34 })
+        invalidate()
+        return
+      }
       topDown = angle === 'Top'
       Object.assign(cameraState, home())
       if (angle === 'Profile')

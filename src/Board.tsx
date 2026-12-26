@@ -30,6 +30,9 @@ const tones = {
   off: ['#d7d9de', '#c7cad2', '#b9bec7'],
 }
 export type Props = {
+  layerStack?: { id: number; name: string; keys: string[] }[]
+  onLayerPick?: (n: number) => void
+  hands?: boolean
   cells?: Cell[]
   colors?: string[]
   layerName?: string

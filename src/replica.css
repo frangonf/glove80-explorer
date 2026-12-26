@@ -141,3 +141,111 @@
     aspect-ratio: 0.86;
   }
 }
+
+.replica-model .replica-pop {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  padding: 12px;
+  width: min(307px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+  box-shadow:
+    0 12px 36px #15103326,
+    0 2px 6px #15103314;
+}
+.replica-pop header,
+.replica-pop label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.replica-pop header {
+  font-weight: 680;
+  gap: 4px;
+  padding-left: 4px;
+}
+.replica-pop header button:first-child {
+  margin-left: auto;
+  color: var(--accent);
+  padding-inline: 6px;
+}
+.replica-pop .stack-link {
+  width: 100%;
+  color: var(--accent);
+  background: var(--soft);
+  height: 36px;
+  padding: 0 10px;
+  margin: 8px 0 5px;
+  font-weight: 645;
+}
+.replica-pop .stack-link small {
+  margin-left: auto;
+  font-size: 11px;
+}
+.replica-pop label {
+  min-height: 36px;
+  padding: 0 5px;
+  font-weight: 525;
+  font-size: 13px;
+}
+.replica-pop label > input,
+.replica-pop label > select {
+  margin-left: auto;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.replica-pop label > span {
+  display: block;
+  color: var(--muted);
+  font: 11px var(--mono);
+  min-width: 44px;
+  text-align: right;
+}
+.replica-pop input[type='range'] {
+  width: 40%;
+}
+.replica-pop input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+}
+.replica-pop select {
+  max-width: none;
+  width: 118px;
+  height: 29px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+}
+.replica-pop hr {
+  margin: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.replica-pager {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  align-items: center;
+}
+.replica-pager button:first-child {
+  padding: 0 8px;
+}
+.replica:has(.replica-pager) .replica-stage {
+  height: calc(100% - 38px);
+}
+.replica:has(.replica-pager) {
+  aspect-ratio: 2;
+}
+@media (max-width: 720px) {
+  .replica:has(.replica-pager) {
+    aspect-ratio: 1.35;
+  }
+  .replica-pager select {
+    max-width: 94px;
+  }
+}

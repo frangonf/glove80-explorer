@@ -60,6 +60,13 @@ export default function Imported({ data, dark, theme, three, setThree, replace, 
       }),
     [rows, visible, path],
   )
+  const planes = useMemo(
+    () =>
+      three
+        ? rows.map((row, id) => ({ id, name: data.layers[id].name, keys: row.map((c) => c.tap) }))
+        : [],
+    [three, rows, data],
+  )
   const live = useLive(cells, rows[0])
   const palette = cells.map((c, k) => data.layers[c.layer].decorations?.[k]?.color ?? '#000000')
   const hasColors = palette.some((color) => color !== '#000000')
@@ -290,6 +297,8 @@ export default function Imported({ data, dark, theme, three, setThree, replace, 
                 base={0}
                 layer={visible}
                 layerName={layerName}
+                layerStack={planes}
+                onLayerPick={(n) => choose(n)}
                 cells={cells}
                 colors={palette}
                 lights={colors}

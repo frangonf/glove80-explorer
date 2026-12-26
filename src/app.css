@@ -1309,3 +1309,12 @@ footer code {
     margin: 0;
   }
 }
+.guide-rate {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
