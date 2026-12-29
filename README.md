@@ -2,16 +2,16 @@
 
 Find a shortcut in a Glove80 keymap and see which keys to hold, tap and release.
 
-**[Open Explorer](https://frangonf.github.io/glove80-explorer/)** · [Play Ctrl+Shift+Tab](https://frangonf.github.io/glove80-explorer/?action=previous-tab) · [Browse layouts](https://frangonf.github.io/glove80-explorer/?tool=gallery)
+**[Open Explorer](https://glove80.frangonf.com/)** · [Play Ctrl+Shift+Tab](https://glove80.frangonf.com/?action=previous-tab) · [Browse layouts](https://glove80.frangonf.com/?tool=gallery)
 
-<a href="https://frangonf.github.io/glove80-explorer/?model=3d&amp;rgb=swirl&amp;brightness=84&amp;saturation=100">
+<a href="https://glove80.frangonf.com/?model=3d&amp;rgb=swirl&amp;brightness=84&amp;saturation=100">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/explorer-dark.png">
     <img src="docs/explorer-light.png" alt="Glove80 Explorer showing both halves of the 3D QWERTY keyboard with the Swirl lighting controls open">
   </picture>
 </a>
 
-_Select the screenshot to try Swirl on the [3D keyboard](https://frangonf.github.io/glove80-explorer/?model=3d&rgb=swirl&brightness=84&saturation=100)._
+_Select the screenshot to try Swirl on the [3D keyboard](https://glove80.frangonf.com/?model=3d&rgb=swirl&brightness=84&saturation=100)._
 
 ## Overview
 
@@ -27,7 +27,7 @@ To see your own layout, choose **Import** and open a [MoErgo Layout Editor expor
 
 ## Install
 
-You can [use Explorer online](https://frangonf.github.io/glove80-explorer/) or [install it for offline use](docs/how-to.md#use-the-explorer-offline).
+You can [use Explorer online](https://glove80.frangonf.com/) or [install it for offline use](docs/how-to.md#use-the-explorer-offline).
 
 To run a local copy, install [Git](https://git-scm.com/) and [mise](https://mise.jdx.dev/). Review [mise.toml](mise.toml) before trusting it. These commands install the pinned [Node.js](https://nodejs.org/), [pnpm](https://pnpm.io/) and workflow tools, install dependencies in `node_modules/` and start [Vite](https://vite.dev/).
 
@@ -47,20 +47,20 @@ Open the URL Vite prints. Press Ctrl+C in the terminal to stop the server.
 
 ## Try a shortcut
 
-1. [Open Explorer](https://frangonf.github.io/glove80-explorer/), press `/`, type `Ctrl+Shift+Tab` and press Enter.
+1. [Open Explorer](https://glove80.frangonf.com/), press `/`, type `Ctrl+Shift+Tab` and press Enter.
 2. Select **Play** in **Previous tab**. Purple shows the current action. Mint marks keys that stay down.
-3. Select step 3. Backspace and A should still be held while the U position sends Shift+Tab. [Show hands](https://frangonf.github.io/glove80-explorer/?model=3d&hands=1&follow=1&action=previous-tab) to see the reach in 3D.
+3. Select step 3. Backspace and A should still be held while the U position sends Shift+Tab. [Show hands](https://glove80.frangonf.com/?model=3d&hands=1&follow=1&action=previous-tab) to see the reach in 3D.
 4. Choose **Pin to cheat sheet**, open **Cheat sheet** and select **Print / Save PDF**.
 
 ## Examples
 
-| Open in Explorer                                                                                | What to try                                                                                   |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| [Caps Word](https://frangonf.github.io/glove80-explorer/?view=combos&combo=12)                  | Move the timing slider from 49 to 50 ms. Watch the two-thumb combo cross its deadline.        |
-| [Compare shortcuts](https://frangonf.github.io/glove80-explorer/?view=compare&layer=16&key=39)  | Switch from macOS to Linux. The same key sends ⌘C or Ctrl+C.                                  |
-| [Write a sentence](https://frangonf.github.io/glove80-explorer/?tool=write)                     | Paste `¡Hola Fran! ¿Cuánto cuesta? 42€ 🚀` and play the gestures at quarter speed.            |
-| [Layer lighting](https://frangonf.github.io/glove80-explorer/?model=3d&rgb=layer&brightness=72) | Hold the on-screen Backspace key to see Cursor’s LED map. Choose **Solid** to adjust the hue. |
-| [Layout gallery](https://frangonf.github.io/glove80-explorer/?tool=gallery)                     | Open MoErgo’s default layout or compare two releases of Sunaku’s Glorious Engrammer.          |
+| Open in Explorer                                                                 | What to try                                                                                   |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [Caps Word](https://glove80.frangonf.com/?view=combos&combo=12)                  | Move the timing slider from 49 to 50 ms. Watch the two-thumb combo cross its deadline.        |
+| [Compare shortcuts](https://glove80.frangonf.com/?view=compare&layer=16&key=39)  | Switch from macOS to Linux. The same key sends ⌘C or Ctrl+C.                                  |
+| [Write a sentence](https://glove80.frangonf.com/?tool=write)                     | Paste `¡Hola Fran! ¿Cuánto cuesta? 42€ 🚀` and play the gestures at quarter speed.            |
+| [Layer lighting](https://glove80.frangonf.com/?model=3d&rgb=layer&brightness=72) | Hold the on-screen Backspace key to see Cursor’s LED map. Choose **Solid** to adjust the hue. |
+| [Layout gallery](https://glove80.frangonf.com/?tool=gallery)                     | Open MoErgo’s default layout or compare two releases of Sunaku’s Glorious Engrammer.          |
 
 Turn on **Live keys** to highlight the bindings that match what your browser receives. Amber marks an uncertain match. The keyboard handles some layer changes and LED commands internally. Use the on-screen keys to [simulate those gestures](docs/how-to.md#trace-or-replay-a-layer-change).
 

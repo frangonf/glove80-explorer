@@ -105,7 +105,7 @@ MouseFine, MouseSlow, MouseFast and MouseWarp preview speeds of 1/16×, 1/4×, 4
 
 ## Links and storage
 
-Append one of these query strings to the [public Explorer URL](https://frangonf.github.io/glove80-explorer/) or your own site’s base URL. Layer and base numbers in URLs are relative to the selected OS. For Linux, add 32 to the URL layer number to get the firmware layer.
+Append one of these query strings to the [public Explorer URL](https://glove80.frangonf.com/) or your own site’s base URL. Layer and base numbers in URLs are relative to the selected OS. For Linux, add 32 to the URL layer number to get the firmware layer.
 
 | Query                                              | Initial view                                          |
 | -------------------------------------------------- | ----------------------------------------------------- |

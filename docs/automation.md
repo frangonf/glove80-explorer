@@ -13,7 +13,7 @@
 
 ## Publish from main
 
-[Glove80 Explorer](https://frangonf.github.io/glove80-explorer/) runs on GitHub Pages with HTTPS. The [deployment workflow](https://github.com/frangonf/glove80-explorer/actions/workflows/site.yml) publishes each passing build from `main`. To republish that branch, choose **Run workflow**, select `main` and open the site link in the deployment summary.
+[Glove80 Explorer](https://glove80.frangonf.com/) runs on GitHub Pages with HTTPS. The [deployment workflow](https://github.com/frangonf/glove80-explorer/actions/workflows/site.yml) publishes each passing build from `main`. To republish that branch, choose **Run workflow**, select `main` and open the site link in the deployment summary.
 
 If you need to restore the configuration, set **Settings → Pages → Build and deployment → Source** to [GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Restrict the `github-pages` environment to the `main` branch.
 
