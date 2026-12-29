@@ -125,6 +125,8 @@ Append one of these query strings to the [public Explorer URL](https://frangonf.
 | `?tool=gallery`                                    | Four bundled example layouts                          |
 | `?embed=1&action=previous-tab`                     | Compact board with a guide and a link to the full app |
 
+The header theme toggle offers **System**, **Light** and **Dark**. System follows changes to your device appearance. The keyboard body and keycap colors are independent of the page theme.
+
 The browser stores theme, hold-label preference, built-in pin IDs and practice results locally when available. Practice saves gesture IDs, due dates, intervals, counts and timing totals. Live input has no keystroke history. Imported files, text samples and simulation traces stay in memory. Links contain view settings and built-in selections. **Copy link** and **Copy HTML** write to the clipboard. Source links open external sites.
 
 The production service worker caches a versioned list of published files under the site path. It excludes user files and query strings from the cache. Installation requires a secure context and browser support. An embedded board skips registration and live input.

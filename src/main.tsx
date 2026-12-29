@@ -2,8 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { createRoot } from 'react-dom/client'
 import {
   CircleHelp,
-  Moon,
-  Sun,
   Keyboard,
   GitCompareArrows,
   Waypoints,
@@ -18,6 +16,7 @@ import {
   ChevronRight,
   RotateCcw,
 } from 'lucide-react'
+import { useTheme } from './Theme'
 import { Scene, Dimension } from './Scene'
 import ImportDialog from './ImportDialog'
 import Imported from './Imported'
@@ -123,7 +122,7 @@ function App() {
   const [local, setLocal] = useState<ImportedLayout>()
   const [importing, setImporting] = useState(false)
   const [three, setThree] = useState(param.get('model') !== '2d')
-  const [dark, setDark] = useState(get('theme') === 'dark')
+  const { dark, toggle: themeToggle } = useTheme()
   const [help, setHelp] = useState(false)
   const [view, setView] = useState(initialView)
   const [base, setBase] = useState(
@@ -204,10 +203,6 @@ function App() {
   for (const k of current?.held || []) legends[k] = table[base][k].tap
   for (const p of presses) legends[p.key] = p.cell.tap
   const links = pins.map((id) => fromId(id, base)).filter((g): g is Guide => !!g)
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    save('theme', dark ? 'dark' : 'light')
-  }, [dark])
   useEffect(() => {
     save('pins', JSON.stringify(pins))
   }, [pins])
@@ -455,7 +450,7 @@ function App() {
           gallery={tool === 'gallery'}
           maps={localMaps}
           dark={dark}
-          theme={() => setDark(!dark)}
+          themeToggle={themeToggle}
           three={three}
           setThree={setThree}
           replace={() => setImporting(true)}
@@ -514,13 +509,7 @@ function App() {
               >
                 <CircleHelp />
               </button>
-              <button
-                className="icon"
-                aria-label={dark ? 'Use light theme' : 'Use dark theme'}
-                onClick={() => setDark(!dark)}
-              >
-                {dark ? <Sun /> : <Moon />}
-              </button>
+              {themeToggle}
             </div>
           </div>
         </header>

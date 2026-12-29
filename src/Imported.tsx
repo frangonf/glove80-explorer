@@ -7,11 +7,9 @@ import {
   MapPin,
   Palette,
   Minus,
-  Moon,
   MousePointer2,
   Plus,
   Printer,
-  Sun,
   Upload,
   X,
 } from 'lucide-react'
@@ -30,7 +28,7 @@ type Props = {
   gallery: boolean
   data: ImportedLayout
   dark: boolean
-  theme: () => void
+  themeToggle: React.ReactNode
   three: boolean
   setThree: (b: boolean) => void
   replace: () => void
@@ -42,7 +40,7 @@ export default function Imported({
   gallery,
   maps,
   dark,
-  theme,
+  themeToggle,
   three,
   setThree,
   replace,
@@ -183,13 +181,7 @@ export default function Imported({
             >
               <Printer />
             </button>
-            <button
-              className="icon"
-              onClick={theme}
-              aria-label={dark ? 'Use light theme' : 'Use dark theme'}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </button>
+            {themeToggle}
           </div>
         </div>
       </header>
