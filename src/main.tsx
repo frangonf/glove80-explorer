@@ -13,6 +13,8 @@ import {
   Plus,
   MousePointer2,
   GitBranch,
+  ArrowUpRight,
+  CodeXml,
   ChevronRight,
   RotateCcw,
 } from 'lucide-react'
@@ -791,9 +793,21 @@ function App() {
           <span>
             80 keys <b>·</b> 64 layers <b>·</b> 20 combos
           </span>
-          <a target="_blank" rel="noreferrer" href={'https://github.com/frangonf/zmk/tree/' + revision}>
-            <GitBranch size={13} /> frangonf/zmk <code>{revision.slice(0, 7)}</code>
-          </a>
+          <div className="footer-links">
+            <a href="https://frangonf.com/" target="_blank" rel="noreferrer">
+              frangonf.com <ArrowUpRight size={13} />
+            </a>
+            <a href="https://github.com/frangonf/glove80-explorer" target="_blank" rel="noreferrer">
+              <CodeXml size={14} /> Explorer on GitHub
+            </a>
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href={'https://github.com/frangonf/zmk/tree/' + revision}
+            >
+              <GitBranch size={13} /> frangonf/zmk <code>{revision.slice(0, 7)}</code>
+            </a>
+          </div>
         </footer>
       )}
       {help && <Help close={() => setHelp(false)} />}
