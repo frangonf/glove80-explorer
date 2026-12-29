@@ -6,9 +6,9 @@ By the end of this exercise, you’ll be able to read a four-step gesture and te
 
 ## Start on QWERTY
 
-[Open the Explorer](https://glove80.frangonf.com/) in your browser. Choose **Explore**, **2D** and **macOS**. The layer menu should read **00 QWERTY**. On a phone, choose **Both** to keep both halves in view.
+[Open the Explorer](https://glove80.frangonf.com/?model=3d) in your browser. Choose **Explore**, **3D** and **macOS**. The layer menu should read **00 QWERTY**.
 
-Find **PgUp** on the right half, just above the inner edge of the thumb cluster. Its smaller label reads **World**. Hold the on-screen key until the letters change to symbols. Release it and watch QWERTY return.
+Find **PgUp** on the right half, just above the inner edge of the thumb cluster. Hold the on-screen key until the letters change to symbols. Release it and watch QWERTY return.
 
 You just used one physical key in two ways. A tap sends Page Up on this layout. A hold makes World available until you release it.
 
@@ -23,7 +23,7 @@ In a guide, a click on the highlighted key advances one step. The Explorer keeps
 3. Look at the left edge of the board. The position normally labeled **Lower** now shows **€**. Click it.
 4. Read **Release**. The board returns to QWERTY and the playback button changes to **Replay**.
 
-![Step three on World. The euro sign is highlighted on the left and the held Page Up key is mint on the right.](euro.jpg)
+![Step three on the World layer in 3D. The euro sign is highlighted on the left and the held Page Up key is mint on the right.](euro.jpg)
 
 The guide shows the intended character. If you also try the gesture on a physical keyboard, the host needs an input method that understands the firmware’s hexadecimal sequence. [Why the input method matters](explanation.md#why-a-character-can-depend-on-the-host).
 
