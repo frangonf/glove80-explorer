@@ -158,3 +158,82 @@ test('WebGL-unavailable browsers keep a usable two-dimensional layout', async ({
   await expect(page.locator('.replica-fallback')).toBeVisible()
   await expect(page.locator('.stage .board [data-pos]')).toHaveCount(80)
 })
+
+test('share a private layout explicitly, preserve layer inheritance and reopen the JSON', async ({
+  page,
+}) => {
+  await page.goto('/?model=2d&action=previous-tab&extra=private')
+  await page.getByLabel('Import layout').click()
+  await page
+    .locator('input[accept]')
+    .setInputFiles({ name: 'mapping.json', mimeType: 'application/json', buffer: Buffer.from(json()) })
+  await page.locator('.stage [data-pos="69"]').click()
+  await page.getByRole('button', { name: 'Open Movement' }).click()
+  await page.locator('.stage [data-pos="43"]').click()
+  await page.getByRole('button', { name: 'Open Precision' }).click()
+  await page.locator('.stage [data-pos="23"]').click()
+  await page.getByRole('button', { name: 'Share layout' }).click()
+  const code = await page.getByLabel('Embed code').inputValue()
+  expect(code).toContain('#layout=v1.')
+  expect(code).not.toMatch(/action=|extra=|Private keyboard/)
+  expect(new URL(page.url()).hash).toBe('')
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByText('Download layout snapshot').click(),
+  ])
+  const file = readFileSync(await download.path())
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined })
+  })
+  await page.getByRole('button', { name: 'Copy share link' }).click()
+  const link = await page.getByLabel('Share link', { exact: true }).inputValue()
+  await expect
+    .poll(() =>
+      page
+        .locator('dialog[open] textarea')
+        .evaluate((e: HTMLTextAreaElement) => e.selectionEnd - e.selectionStart),
+    )
+    .toBe(link.length)
+  expect(link).not.toContain('embed=')
+  await page.goto(link)
+  await expect(page.getByRole('heading', { name: 'Private keyboard' })).toBeVisible()
+  await expect(page.locator('.local-picker select')).toHaveValue('2')
+  await expect(page.locator('.stage [data-pos="23"]')).toContainText('Ctrl+C')
+  await expect(page.locator('.inspector')).toContainText('Inherited from Movement')
+  await page.getByRole('button', { name: /Escape chord/ }).click()
+  await page.reload()
+  await expect(page.locator('.inspector')).toContainText('Escape chord')
+  await page.getByLabel('Import another layout').click()
+  await page
+    .locator('input[accept]')
+    .setInputFiles({ name: download.suggestedFilename(), mimeType: 'application/json', buffer: file })
+  await expect(page.locator('.local-picker select')).toHaveValue('0')
+  await expect(page.getByRole('heading', { name: 'Private keyboard' })).toBeVisible()
+  expect(new URL(page.url()).hash).toBe('')
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Private keyboard')
+})
+
+test('a ZMK snapshot opens in 3D with the shared camera, even in a narrow iframe', async ({ page }) => {
+  test.setTimeout(60000)
+  await page.goto('/?camera=profile')
+  await page.getByLabel('Import layout').click()
+  await page.getByText('Try example').click()
+  await expect(page.getByLabel('Camera angle')).toHaveValue('Profile', { timeout: 20000 })
+  await page.getByRole('button', { name: 'Share layout' }).click()
+  const code = await page.getByLabel('Embed code').inputValue()
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.setContent(code)
+  const frame = page.frameLocator('iframe')
+  await expect(frame.getByLabel('Camera angle')).toHaveValue('Profile', { timeout: 20000 })
+  await expect(frame.locator('.replica [data-pos]')).toHaveCount(80)
+  const link = frame.getByRole('link', { name: 'Open Explorer' })
+  await frame.getByLabel('Camera angle').selectOption('Rear')
+  await link.dispatchEvent('contextmenu')
+  await expect(link).toHaveAttribute('href', /camera=rear.*#layout=/)
+  await frame.getByLabel('Camera angle').selectOption('Top')
+  await link.dispatchEvent('pointerdown', { button: 1 })
+  await expect(link).toHaveAttribute('href', /camera=top.*#layout=/)
+  const [full] = await Promise.all([page.waitForEvent('popup'), link.click()])
+  await expect(full.getByLabel('Camera angle')).toHaveValue('Top', { timeout: 20000 })
+  await expect(full.locator('.local-picker option')).toHaveCount(4)
+})

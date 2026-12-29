@@ -19,7 +19,7 @@ To switch to the previous tab on the bundled QWERTY layout, hold **Backspace**, 
 
 Explore [Fran’s 64-layer layout](https://frangonf.com/blog/building-a-64-layer-zmk-glove80-layout/) in your browser. Switch between macOS and Linux, search for `€` or `Caps Word`, and pin gestures to a printable cheat sheet. You can try it without a Glove80 or an account.
 
-To see your own layout, choose **Import** and open a [MoErgo Layout Editor export](https://docs.moergo.com/layout-editor-guide/advanced-usage-export-import/) or [ZMK source files](docs/how-to.md#open-a-keymap-with-local-includes). Your files stay in the browser. The [import reference](docs/reference.md#import-formats-and-limits) covers custom behaviors, local includes and file limits.
+To see your own layout, choose **Import** and open a [MoErgo Layout Editor export](https://docs.moergo.com/layout-editor-guide/advanced-usage-export-import/) or [ZMK source files](docs/how-to.md#open-a-keymap-with-local-includes). Explorer reads files locally. To share all layers in a link, iframe or JSON file, [create a layout snapshot](docs/how-to.md#share-a-layout-snapshot). The [import reference](docs/reference.md#import-formats-and-limits) covers custom behaviors, local includes and file limits.
 
 ## Contents
 

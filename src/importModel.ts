@@ -227,6 +227,7 @@ export function localCell(layers: ImportedLayout['layers'], raw: string, layer =
   if (behavior === '&kp') {
     const value = code(raw.replace(/^&kp\s+/, '').replace(/\s/g, ''))
     const token = aliases.get(a) ?? a
+    if (!/^[A-Z0-9_]+$/.test(token)) return entry(value, value)
     const mapped = legend('&kp ' + token, 0)
     return entry(value, mapped.tap === value ? mapped.detail : value)
   }

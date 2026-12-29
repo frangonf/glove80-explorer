@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, FileCode2, FolderOpen, Upload, X } from 'lucide-react'
-import type { ImportedLayout, ImportRequest, ImportResponse } from './importTypes'
+import type { ImportedLayout, ImportRequest } from './importTypes'
+import { readLayout } from './readLayout'
 import './imports.css'
 
 const limit = 8 * 1024 * 1024
@@ -15,7 +16,7 @@ export default function ImportDialog({
   const dialog = useRef<HTMLDialogElement>(null)
   const filePicker = useRef<HTMLInputElement>(null)
   const folderPicker = useRef<HTMLInputElement>(null)
-  const parser = useRef<Worker | null>(null)
+  const parser = useRef<(() => void) | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [paste, setPaste] = useState(false)
@@ -25,7 +26,7 @@ export default function ImportDialog({
   useEffect(() => {
     dialog.current?.showModal()
     folderPicker.current?.setAttribute('webkitdirectory', '')
-    return () => parser.current?.terminate()
+    return () => parser.current?.()
   }, [])
   function fail(message: string) {
     setError(message)
@@ -34,32 +35,11 @@ export default function ImportDialog({
   function parse(request: ImportRequest) {
     setError('')
     setBusy(true)
-    parser.current?.terminate()
-    const w = new Worker(new URL('./import.worker.ts', import.meta.url), { type: 'module' })
-    parser.current = w
-    function stop() {
-      clearTimeout(deadline)
-      w.terminate()
-    }
-    const deadline = window.setTimeout(() => {
-      if (w === parser.current) {
-        stop()
-        fail('This layout took too long to read. Try a standalone .keymap or JSON export.')
-      }
-    }, 10000)
-    w.onerror = () => {
-      stop()
-      fail('Could not start the file reader. Reload the page and try again.')
-    }
-    w.onmessage = ({ data }: MessageEvent<ImportResponse>) => {
-      stop()
-      if ('error' in data) {
-        fail(data.error)
-        return
-      }
-      done(data.layout)
-    }
-    w.postMessage(request)
+    parser.current?.()
+    parser.current = readLayout(request, (data) => {
+      if ('error' in data) fail(data.error)
+      else done(data.layout)
+    })
   }
   async function load(list: FileList | null, folder = false) {
     if (!list?.length || busy) return
@@ -113,7 +93,7 @@ export default function ImportDialog({
         <a href={helpUrl} target="_blank" rel="noreferrer">
           MoErgo Layout Editor export
         </a>
-        . Files stay in this tab and disappear on reload.
+        . You can also reopen an Explorer snapshot (.json). Files are read locally.
       </p>
       <div className="import-tabs">
         <button

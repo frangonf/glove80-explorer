@@ -10,3 +10,12 @@ export type ImportedLayout = {
 }
 export type ImportRequest = { filename: string; files: Record<string, string> }
 export type ImportResponse = { layout: ImportedLayout } | { error: string }
+
+export function indices(value: unknown, limit: number): value is number[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= limit &&
+    value.every((i) => Number.isInteger(i) && i >= 0 && i < limit) &&
+    new Set(value).size === value.length
+  )
+}
