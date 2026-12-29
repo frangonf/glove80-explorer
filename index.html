@@ -3,6 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Resolve the page palette before the app loads. Older versions saved light even without a choice.
+      {
+        let preference = 'system'
+        try {
+          preference =
+            localStorage.getItem('glove.appearance') ||
+            (localStorage.getItem('glove.theme') === 'dark' ? 'dark' : 'system')
+        } catch {}
+        const root = document.documentElement
+        root.dataset.preference = preference
+        root.dataset.theme =
+          preference === 'dark' ||
+          (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+            ? 'dark'
+            : 'light'
+      }
+    </script>
     <title>Glove80 Explorer · Interactive ZMK keymap</title>
     <meta
       name="description"

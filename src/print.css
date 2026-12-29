@@ -113,12 +113,12 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: white;
+  color: var(--surface);
   background: var(--accent);
   border: none;
 }
 .print-layout .print-action:hover:not(:disabled) {
-  color: white;
+  color: var(--surface);
   background: var(--accent);
   filter: brightness(0.92);
 }

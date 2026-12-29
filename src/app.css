@@ -23,6 +23,9 @@
   --shadow: 0 2px 3px #18143306, 0 1px 2px #18143304;
   --mono: 'IBM Plex Mono', monospace;
   color-scheme: light;
+  background: var(--bg);
+  color: var(--ink);
+  accent-color: var(--accent);
 }
 :root[data-theme='dark'] {
   --bg: #111219;
@@ -223,6 +226,34 @@ sup {
 .icon:hover {
   background: var(--soft);
   color: var(--accent);
+}
+.theme-toggle {
+  display: flex;
+  padding: 3px;
+  background: var(--sub);
+  border-radius: 10px;
+  margin-left: 4px;
+}
+.theme-toggle button {
+  width: 31px;
+  height: 30px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.theme-toggle button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+@media (max-width: 355px) {
+  .header-inner .brand img {
+    display: none;
+  }
+}
+@media (max-width: 410px), (min-width: 801px) and (max-width: 1020px) {
+  .theme-toggle button {
+    width: 26px;
+  }
 }
 .toolbar {
   gap: 16px;
@@ -616,7 +647,22 @@ h2 {
   color: #cc4178;
 }
 [data-theme='dark'] .tile {
-  filter: brightness(0.93);
+  background: color-mix(in srgb, currentColor 20%, var(--surface));
+}
+[data-theme='dark'] .c0 {
+  color: #b9aaff;
+}
+[data-theme='dark'] .c1 {
+  color: #90bfff;
+}
+[data-theme='dark'] .c2 {
+  color: #67dbc9;
+}
+[data-theme='dark'] .c3 {
+  color: #ffc078;
+}
+[data-theme='dark'] .c4 {
+  color: #ff98be;
 }
 .panel {
   margin-top: 18px;
