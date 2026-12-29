@@ -66,9 +66,10 @@
   gap: 7px;
   white-space: nowrap;
 }
-.export-actions .export-video {
-  background: #6046de;
-  color: #fff;
+.export-actions .export-video,
+.export-actions .export-video:hover {
+  background: var(--accent);
+  color: var(--surface);
 }
 .export-actions button:hover:not(:disabled) {
   filter: brightness(0.94);

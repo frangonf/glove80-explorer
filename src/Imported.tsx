@@ -168,7 +168,7 @@ export default function Imported({
       <header>
         <div className="wrap header-inner">
           <button className="brand" onClick={close}>
-            <img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
+            <img src={import.meta.env.BASE_URL + (dark ? 'mark-dark.svg' : 'mark.svg')} alt="" />
             Glove80 Explorer
           </button>
           <div className="actions">

@@ -479,7 +479,7 @@ function App() {
                 setHand(0)
               }}
             >
-              <img src={import.meta.env.BASE_URL + 'mark.svg'} alt="" />
+              <img src={import.meta.env.BASE_URL + (dark ? 'mark-dark.svg' : 'mark.svg')} alt="" />
               <span>
                 Glove80 <b>Explorer</b>
               </span>
