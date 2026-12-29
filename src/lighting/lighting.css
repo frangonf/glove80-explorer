@@ -66,8 +66,8 @@
   min-width: 64px;
 }
 .led-panel .led-power[aria-pressed='true'] {
-  background: #6046de;
-  color: white;
+  background: var(--accent);
+  color: var(--surface);
 }
 .led-panel .led-pause {
   min-width: 32px;

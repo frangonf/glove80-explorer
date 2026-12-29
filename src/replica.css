@@ -52,7 +52,7 @@
   right: 20px;
   display: flex;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--surface);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
@@ -117,8 +117,7 @@
   padding-inline: 5px;
   max-width: 110px;
   font:
-    550 12px Inter,
-    system-ui,
+    550 12px system-ui,
     sans-serif;
   cursor: pointer;
 }

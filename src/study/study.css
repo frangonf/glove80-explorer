@@ -78,14 +78,13 @@
   color: var(--accent);
 }
 .study .study-primary {
-  background: #6046de;
-  color: #fff;
-  border-color: #6046de;
+  background: var(--accent);
+  color: var(--surface);
+  border-color: var(--accent);
 }
 .study .study-primary:not(:disabled):hover {
-  background: #4f36c6;
-  color: #fff;
-  border-color: #4f36c6;
+  color: var(--surface);
+  filter: brightness(0.92);
 }
 .study .study-link {
   border-color: transparent;
