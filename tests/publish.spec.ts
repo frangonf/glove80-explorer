@@ -47,3 +47,18 @@ test('download the walkthrough poster and a playable silent guide', async ({ pag
   )
   expect(dimensions).toEqual([1920, 1080])
 })
+
+test('footer links to the blog, Explorer and the firmware revision', async ({ page }) => {
+  await page.goto('/?model=2d')
+  const footer = page.getByRole('contentinfo')
+  const link = (name: string) => footer.getByRole('link', { name })
+  await expect(link('frangonf.com')).toHaveAttribute('href', 'https://frangonf.com/')
+  await expect(link('Explorer on GitHub')).toHaveAttribute(
+    'href',
+    'https://github.com/frangonf/glove80-explorer',
+  )
+  await expect(link('frangonf/zmk')).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/frangonf\/zmk\/tree\/[a-f0-9]{40}$/,
+  )
+})
