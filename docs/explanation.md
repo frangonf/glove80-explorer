@@ -57,7 +57,7 @@ In Layer mode, colors come from the firmware’s per-key tables. Sunaku’s [v42
 
 ## How close the 3D model is to the keyboard
 
-The [2D board](../src/Board.tsx) starts with the firmware’s key positions and rotation pivots, with extra space between the halves. The [3D model](../src/replica/geometry.ts) keeps those physical IDs and fits the finger rows and thumb keys to reconstructed surfaces. That shared identity lets a guide highlight the same switch in both views.
+The [2D board](../src/Board.tsx) starts with the firmware’s key positions and rotation pivots, with extra space between the halves. Both views use the same [case outline and column stagger](../src/casePlan.ts). The SVG keeps the rows evenly spaced for readability. The [3D model](../src/replica/geometry.ts) keeps those physical IDs and fits the finger rows and thumb keys to reconstructed surfaces. That shared identity lets a guide highlight the same switch in both views.
 
 ![The exploded view separates white keycaps, red switch stems and the two case halves.](exploded.jpg)
 

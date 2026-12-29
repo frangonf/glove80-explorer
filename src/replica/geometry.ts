@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { centers, planWidth } from '../Board'
+import { caseStart, caseEdges, columnShift } from '../casePlan'
 import { positions } from '../model'
 
 // One unit is one key pitch. +Z points towards the typist. The plan is from
@@ -12,7 +13,6 @@ const bevel = 0.048
 export const halfSpan = 372 / (2 * pitchMM) - 0.23 - bevel
 export const capRise = 0.211
 const rearCurve = 0.147
-const columnShift = [0.52, 0.5, 0.08, -0.07, 0.04, 0.18]
 
 function fingerHeight(x: number, z: number, shift: number) {
   const d = Math.max(-3.31, z - shift - 3.55)
@@ -49,18 +49,11 @@ export function keyPose(k: number) {
 
 function outline() {
   const shape = new T.Shape()
-  shape.moveTo(-0.23, -0.33)
-  shape.lineTo(1.7, -0.26)
-  shape.lineTo(2.07, 0.05)
-  shape.lineTo(3.42, 0.135)
-  shape.lineTo(5.2, 0.09)
-  shape.lineTo(5.2, -0.93)
-  shape.lineTo(6.27, -0.93)
-  shape.lineTo(6.27, -4.65)
-  shape.bezierCurveTo(7.46, -5.01, 8.48, -6.09, 9.05, -7.34)
-  shape.lineTo(7.21, -8.547)
-  shape.bezierCurveTo(6.54, -7.22, 5.74, -6.57, 4.36, -6.53)
-  shape.lineTo(-0.23, -6.61)
+  shape.moveTo(caseStart[0], -caseStart[1])
+  for (const edge of caseEdges) {
+    if (edge.length === 2) shape.lineTo(edge[0], -edge[1])
+    else shape.bezierCurveTo(edge[0], -edge[1], edge[2], -edge[3], edge[4], -edge[5])
+  }
   shape.closePath()
   return shape
 }

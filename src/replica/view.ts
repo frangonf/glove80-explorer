@@ -1,3 +1,4 @@
+import type { BodyColor } from '../casePlan'
 import * as T from 'three'
 import { bodyFeet, capGeometry, caseAssembly, halfSpan, pitchMM, setBodyColor } from './geometry'
 import { bankLighting, buildKeys, switches, type Face } from './key'
@@ -7,6 +8,7 @@ import { createLayerStack, type LayoutLayer } from './layerStack'
 import { defaults, mount, stems, type Setup } from './setup'
 
 export type Settings = Setup & {
+  body: BodyColor
   layers: LayoutLayer[]
   layer: number
   selected: number[]
@@ -79,6 +81,7 @@ export function createView(
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let settings: Settings = {
     ...defaults,
+    body: 'White',
     layers: [],
     layer: 0,
     held: [],

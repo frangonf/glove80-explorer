@@ -1,8 +1,9 @@
 import { useId, useRef } from 'react'
 import { SlidersHorizontal, Layers, Lightbulb, X, ChevronRight } from 'lucide-react'
+import { BodyPicker, type Appearance } from '../BodyPicker'
 import { defaults, finishes, glowModes, stems, type Setup } from './setup'
 
-type Props = {
+type Props = Appearance & {
   value: Setup
   change: (setup: Setup) => void
   forcedHands: boolean
@@ -14,6 +15,8 @@ type Props = {
 
 export function ModelSettings({
   value,
+  body,
+  setBody,
   change,
   forcedHands,
   simulated,
@@ -61,7 +64,7 @@ export function ModelSettings({
       </label>
     )
   }
-  function select<K extends 'body' | 'finish' | 'glow' | 'stem'>(
+  function select<K extends 'finish' | 'glow' | 'stem'>(
     name: K,
     title: string,
     choices: readonly string[],
@@ -107,7 +110,14 @@ export function ModelSettings({
       >
         <header>
           3D settings
-          <button type="button" aria-label="Reset model settings" onClick={() => change(defaults)}>
+          <button
+            type="button"
+            aria-label="Reset model settings"
+            onClick={() => {
+              setBody('White')
+              change(defaults)
+            }}
+          >
             Reset
           </button>
           <button
@@ -140,7 +150,7 @@ export function ModelSettings({
         {range('tent', 'Tenting', 20, 1, '°')}
         {range('gap', 'Extra split', 160, 5, ' mm')}
         <hr />
-        {select('body', 'Body color', ['White', 'Black'])}
+        <BodyPicker body={body} setBody={setBody} />
         {select('stem', 'Switch color', Object.keys(stems))}
         {select('finish', 'Keycaps', finishes)}
         {simulated ? (

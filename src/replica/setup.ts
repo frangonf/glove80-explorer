@@ -16,7 +16,6 @@ export type Setup = {
   xray: boolean
   tent: number
   gap: number
-  body: 'White' | 'Black'
   finish: (typeof finishes)[number]
   stem: keyof typeof stems
   glow: (typeof glowModes)[number]
@@ -27,7 +26,6 @@ export const defaults: Setup = {
   xray: true,
   tent: 0,
   gap: 0,
-  body: 'White',
   finish: 'Porcelain',
   stem: 'Red',
   glow: 'Layout',

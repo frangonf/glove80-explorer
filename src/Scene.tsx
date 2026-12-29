@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Box, Keyboard } from 'lucide-react'
+import type { Appearance } from './BodyPicker'
 import Board, { type Props } from './Board'
 
 const Replica = lazy(() => import('./Replica'))
@@ -22,8 +23,9 @@ export function Scene({
   dark,
   zoom,
   hand,
+  setBody,
   ...props
-}: Props & { three: boolean; dark: boolean; zoom: number; hand: number }) {
+}: Props & Appearance & { three: boolean; dark: boolean; zoom: number; hand: number }) {
   return three ? (
     <Suspense
       fallback={
@@ -32,7 +34,7 @@ export function Scene({
         </div>
       }
     >
-      <Replica {...props} dark={dark} zoom={zoom} hand={hand} />
+      <Replica {...props} setBody={setBody} dark={dark} zoom={zoom} hand={hand} />
     </Suspense>
   ) : (
     <Board {...props} />
