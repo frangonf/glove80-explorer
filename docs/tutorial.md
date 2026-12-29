@@ -6,7 +6,7 @@ By the end of this exercise, you’ll be able to read a four-step gesture and te
 
 ## Start on QWERTY
 
-[Open the Explorer](https://frangonf.github.io/glove80-explorer/) in your browser. Choose **Explore**, **2D** and **macOS**. The layer menu should read **00 QWERTY**. On a phone, choose **Both** to keep both halves in view.
+[Open the Explorer](https://glove80.frangonf.com/) in your browser. Choose **Explore**, **2D** and **macOS**. The layer menu should read **00 QWERTY**. On a phone, choose **Both** to keep both halves in view.
 
 Find **PgUp** on the right half, just above the inner edge of the thumb cluster. Its smaller label reads **World**. Hold the on-screen key until the letters change to symbols. Release it and watch QWERTY return.
 
