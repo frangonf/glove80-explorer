@@ -15,7 +15,7 @@ _Select the screenshot to try Swirl on the [3D keyboard](https://glove80.frangon
 
 ## Overview
 
-To switch to the previous tab on the bundled QWERTY layout, hold **Backspace**, hold **A** and tap **U**. Backspace opens the Cursor layer, where A becomes Ctrl and U becomes Shift+Tab. The [four-step guide](docs/previous-tab.jpg) shows when to release each key.
+To switch to the previous tab on the bundled QWERTY layout, hold **Backspace**, hold **A** and tap **U**. Backspace opens the Cursor layer, where A becomes Ctrl and U becomes Shift+Tab. The [four-step guide](docs/how-to.md#trace-a-shortcut) shows when to release each key.
 
 Explore [Fran’s 64-layer layout](https://frangonf.com/blog/building-a-64-layer-zmk-glove80-layout/) in your browser. Switch between macOS and Linux, search for `€` or `Caps Word`, and pin gestures to a printable cheat sheet. You can try it without a Glove80 or an account.
 
