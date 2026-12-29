@@ -105,7 +105,7 @@ MouseFine, MouseSlow, MouseFast and MouseWarp preview speeds of 1/16×, 1/4×, 4
 
 ## Links and storage
 
-Append one of these query strings to the [public Explorer URL](https://glove80.frangonf.com/) or your own site’s base URL. Layer and base numbers in URLs are relative to the selected OS. For Linux, add 32 to the URL layer number to get the firmware layer.
+Append one of these query strings to the [public Explorer URL](https://glove80.frangonf.com/) or your own site’s base URL. For the bundled layout, layer and base numbers in URLs are relative to the selected OS. For Linux, add 32 to the URL layer number to get the firmware layer.
 
 | Query                                              | Initial view                                          |
 | -------------------------------------------------- | ----------------------------------------------------- |
@@ -127,6 +127,10 @@ Append one of these query strings to the [public Explorer URL](https://glove80.f
 
 The header theme toggle offers **System**, **Light** and **Dark**. System follows changes to your device appearance. The keyboard body and keycap colors are independent of the page theme.
 
-The browser stores theme, hold-label preference, built-in pin IDs and practice results locally when available. Practice saves gesture IDs, due dates, intervals, counts and timing totals. Live input has no keystroke history. Imported files, text samples and simulation traces stay in memory. Links contain view settings and built-in selections. **Copy link** and **Copy HTML** write to the clipboard. Source links open external sites.
+The browser stores theme, hold-label preference, built-in pin IDs and practice results locally when available. Practice saves gesture IDs, due dates, intervals, counts and timing totals. Live input has no keystroke history. Imported files, text samples and simulation traces stay in memory. Ordinary links contain view settings and built-in selections. Opening a local file does not add its contents to the address.
+
+**Share layout** creates a [snapshot](how-to.md#share-a-layout-snapshot) in the URL fragment (`#layout=v1.…`). The fragment contains raw DEFLATE-compressed UTF-8 JSON encoded as base64url. The browser excludes it from HTTP requests, but it can appear in history, copied links and published HTML. Snapshot links use absolute layer numbers from 0 to 63. The optional `path` lists lower layers used for transparent keys.
+
+Explorer accepts at most 64 KiB of encoded payload and 2 MiB of expanded JSON, with 1–64 layers of 80 bindings and up to 1,024 combos. Downloaded JSON uses the same schema with `glove80Snapshot` set to 1. Both formats are validated in the import worker. **Copy link**, **Copy share link** and **Copy HTML** write to the clipboard. Source links open external sites.
 
 The production service worker caches a versioned list of published files under the site path. It excludes user files and query strings from the cache. Installation requires a secure context and browser support. An embedded board skips registration and live input.

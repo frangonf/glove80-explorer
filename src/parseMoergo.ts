@@ -1,3 +1,5 @@
+import { indices } from './importTypes'
+import { readSnapshot } from './snapshot'
 import type { ImportedLayout } from './importTypes'
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -46,15 +48,6 @@ function expression(node: unknown, depth = 0): string | null {
   return /^&\S/.test(raw) && raw.length <= 1024 ? raw : null
 }
 
-function indices(value: unknown, limit: number): value is number[] {
-  return (
-    Array.isArray(value) &&
-    value.length <= limit &&
-    value.every((i) => Number.isInteger(i) && i >= 0 && i < limit) &&
-    new Set(value).size === value.length
-  )
-}
-
 function combo(
   entry: unknown,
   index: number,
@@ -85,6 +78,7 @@ export function parseMoergo(source: string, filename: string): ImportedLayout {
   } catch {
     throw new Error('Invalid JSON. Choose a JSON backup from the MoErgo Layout Editor.')
   }
+  if (isObject(data) && 'glove80Snapshot' in data) return readSnapshot(data, new Blob([source]).size)
   if (!isObject(data) || !Array.isArray(data.layers) || !data.layers.length)
     throw new Error('No layers found. Choose a Glove80 JSON backup from the MoErgo Layout Editor.')
   if (

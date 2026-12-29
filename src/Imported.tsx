@@ -16,6 +16,7 @@ import {
 import { useLighting } from './lighting/Lighting'
 import type { LightingMaps } from './lighting/types'
 import { useLive } from './live/Live'
+import { Embed, OpenExplorer, embedded, snapshotUrl } from './Embed'
 import { Search } from './Controls'
 import { Scene, Dimension } from './Scene'
 import { BodyPicker, type Appearance } from './BodyPicker'
@@ -27,6 +28,7 @@ import type { ImportedLayout } from './importTypes'
 type Props = Appearance & {
   maps?: LightingMaps
   gallery: boolean
+  hash: string
   data: ImportedLayout
   dark: boolean
   themeToggle: React.ReactNode
@@ -38,6 +40,7 @@ type Props = Appearance & {
 
 export default function Imported({
   data,
+  hash,
   gallery,
   maps,
   dark,
@@ -50,10 +53,21 @@ export default function Imported({
   close,
 }: Props) {
   const { rows, index, combos } = useMemo(() => importedData(data), [data])
-  const [path, setPath] = useState([0])
+  const [initial] = useState(() => new URLSearchParams(hash ? location.search : ''))
+  function indexParam(name: string, limit: number, fallback = -1) {
+    const value = initial.get(name)
+    return value !== null && /^\d+$/.test(value) && Number(value) < limit ? Number(value) : fallback
+  }
+  const [path, setPath] = useState(() => {
+    const layer = indexParam('layer', rows.length, 0)
+    const previous = initial.get('path')
+    if (!previous || previous.length > 192 || !/^\d{1,2}(,\d{1,2})*$/.test(previous)) return [layer]
+    const path = [...previous.split(',').map(Number), layer]
+    return path.every((n, i) => i === 0 || n > path[i - 1]) ? path : [layer]
+  })
   const layer = path[path.length - 1]
-  const [key, setKey] = useState(-1)
-  const [combo, setCombo] = useState(-1)
+  const [combo, setCombo] = useState(() => indexParam('combo', combos.length))
+  const [key, setKey] = useState(() => (combo < 0 ? indexParam('key', 80) : -1))
   const [hover, setHover] = useState<number | null>(null)
   const [hold, setHold] = useState<{ layer: number; k: number } | null>(null)
   const press = useRef<{ timer: number; k: number; id: number; held: boolean } | null>(null)
@@ -82,8 +96,14 @@ export default function Imported({
         : [],
     [three, rows, data],
   )
-  const live = useLive(cells, rows[0])
-  const leds = useLighting(maps, visible, [...path, visible])
+  const live = useLive(cells, rows[0], embedded)
+  const leds = useLighting(maps, visible, [...path, visible], initial)
+  const view = { path, key, combo, three, body, lighting: leds.value }
+  useEffect(() => {
+    if (!hash) return
+    const url = snapshotUrl(hash, { path, key, combo, three, body, lighting: leds.value }, embedded)
+    if (url !== location.href) history.replaceState(null, '', url)
+  }, [hash, path, key, combo, three, body, leds.value])
   const palette = cells.map((c, k) => data.layers[c.layer].decorations?.[k]?.color ?? '#000000')
   const hasColors = palette.some((color) => color !== '#000000')
   const chord = combos[combo]
@@ -165,50 +185,54 @@ export default function Imported({
   const related = combos.flatMap((c, i) => (!selected || c.keys.includes(key) ? [i] : []))
   return (
     <>
-      <header>
-        <div className="wrap header-inner">
-          <button className="brand" onClick={close}>
-            <img src={import.meta.env.BASE_URL + (dark ? 'mark-dark.svg' : 'mark.svg')} alt="" />
-            Glove80 Explorer
-          </button>
-          <div className="actions">
-            <button className="import-trigger" onClick={replace} aria-label="Import another layout">
-              <Upload size={17} />
-              <span>Import another</span>
+      {!embedded && (
+        <header>
+          <div className="wrap header-inner">
+            <button className="brand" onClick={close}>
+              <img src={import.meta.env.BASE_URL + (dark ? 'mark-dark.svg' : 'mark.svg')} alt="" />
+              Glove80 Explorer
             </button>
+            <div className="actions">
+              <button className="import-trigger" onClick={replace} aria-label="Import another layout">
+                <Upload size={17} />
+                <span>Import another</span>
+              </button>
+              <button
+                className="icon"
+                title="Print layer"
+                aria-label="Print layer"
+                onClick={() => window.print()}
+              >
+                <Printer />
+              </button>
+              {themeToggle}
+            </div>
+          </div>
+        </header>
+      )}
+      <main className={embedded ? 'wrap local embed-view' : 'wrap local'}>
+        {!embedded && (
+          <div className="row local-title">
             <button
               className="icon"
-              title="Print layer"
-              aria-label="Print layer"
-              onClick={() => window.print()}
+              onClick={close}
+              title={gallery ? 'Return to gallery' : 'Return to Fran’s layout'}
+              aria-label={gallery ? 'Return to gallery' : 'Return to Fran’s layout'}
             >
-              <Printer />
+              <ArrowLeft />
             </button>
-            {themeToggle}
+            <div>
+              <h2>{data.name}</h2>
+              <small>
+                {hash ? 'Shared snapshot' : gallery ? 'Gallery' : 'Local file'} · {rows.length}{' '}
+                {rows.length === 1 ? 'layer' : 'layers'} · {combos.length} combos
+              </small>
+            </div>
+            <button className="secondary" onClick={close}>
+              Close <X size={15} />
+            </button>
           </div>
-        </div>
-      </header>
-      <main className="wrap local">
-        <div className="row local-title">
-          <button
-            className="icon"
-            onClick={close}
-            title={gallery ? 'Return to gallery' : 'Return to Fran’s layout'}
-            aria-label={gallery ? 'Return to gallery' : 'Return to Fran’s layout'}
-          >
-            <ArrowLeft />
-          </button>
-          <div>
-            <h2>{data.name}</h2>
-            <small>
-              {gallery ? 'Gallery' : 'Local file'} · {rows.length}{' '}
-              {rows.length === 1 ? 'layer' : 'layers'} · {combos.length} combos
-            </small>
-          </div>
-          <button className="secondary" onClick={close}>
-            Close <X size={15} />
-          </button>
-        </div>
+        )}
         {data.warnings.length > 0 && (
           <details className="import-warnings">
             <summary>
@@ -220,10 +244,22 @@ export default function Imported({
           </details>
         )}
         <div className="toolbar">
-          <Search imported base={layer} index={index} onChoose={pick} />
+          {embedded ? (
+            <OpenExplorer
+              href={snapshotUrl(hash, view, false)}
+              current={() => snapshotUrl(hash, view, false)}
+            />
+          ) : (
+            <Search imported base={layer} index={index} onChoose={pick} />
+          )}
           <Dimension three={three} set={setThree} />
         </div>
-        <div className="workbar">{live.control}</div>
+        {!embedded && (
+          <div className="workbar">
+            {live.control}
+            <Embed layout={data} view={view} />
+          </div>
+        )}
         <section className="stage" aria-label="Imported keyboard">
           <div className="stage-head">
             {path.length > 1 && (
@@ -458,7 +494,7 @@ export default function Imported({
             )}
           </section>
         )}
-        {related.length > 0 && (
+        {!embedded && related.length > 0 && (
           <section className="panel local-chords">
             <h2>Combos</h2>
             <div className="combo-list">
@@ -477,10 +513,12 @@ export default function Imported({
             </div>
           </section>
         )}
-        <p className="local-note">
-          Transparent keys inherit from open layers, then layer 0. Hold previews use 200 ms. Custom
-          behaviors are shown as source labels. This tab does not compile or execute your firmware.
-        </p>
+        {!embedded && (
+          <p className="local-note">
+            Transparent keys inherit from open layers, then layer 0. Hold previews use 200 ms. Custom
+            behaviors are shown as source labels. This tab does not compile or execute your firmware.
+          </p>
+        )}
       </main>
     </>
   )

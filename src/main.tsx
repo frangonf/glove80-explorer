@@ -23,6 +23,8 @@ import { Scene, Dimension } from './Scene'
 import { BodyPicker, type Appearance } from './BodyPicker'
 import ImportDialog from './ImportDialog'
 import Imported from './Imported'
+import { readLayout } from './readLayout'
+import { maxPayload } from './snapshot'
 import { Upload } from 'lucide-react'
 import type { ImportedLayout } from './importTypes'
 import { LayerPicker, OsPicker, Search } from './Controls'
@@ -65,7 +67,15 @@ const Simulator = lazy(() => import('./sim/Simulator').then((m) => ({ default: m
 
 const modes = ['Explore', 'Combos', 'Compare', 'Cheat sheet'] as const
 const icons = [Keyboard, Waypoints, GitCompareArrows, Printer]
-const param = new URLSearchParams(location.search)
+const bundledLayout: ImportedLayout = {
+  name: 'Fran’s Glove80 · ' + revision.slice(0, 7),
+  layers: layers.map(({ name, keys }) => ({ name, keys })),
+  combos: combos.map(({ name, keys, binding, layers, ms }) => ({ name, keys, binding, layers, ms })),
+  warnings: [],
+}
+const snapshotHash = location.hash.startsWith('#layout=') ? location.hash : ''
+const appearance = new URLSearchParams(location.search)
+const param = snapshotHash ? new URLSearchParams() : appearance
 function number(name: string, max: number, fallback: number) {
   const n = Number(param.get(name))
   return param.has(name) && Number.isInteger(n) && n >= 0 && n <= max ? n : fallback
@@ -107,7 +117,7 @@ type Press = {
   timer: number
   long: boolean
 }
-function App() {
+function App({ snapshot }: { snapshot?: ImportedLayout }) {
   const [fullLink, setFullLink] = useState(() => shareUrl(false))
   const [tool, setTool] = useState<Tool | null>(() => {
     const t = param.get('tool')
@@ -122,10 +132,13 @@ function App() {
   }
   const sim = useRef<SimulatorRef>(null)
   const [serial, setSerial] = useState(0)
-  const [local, setLocal] = useState<ImportedLayout>()
+  const [local, setLocal] = useState<ImportedLayout | undefined>(snapshot)
+  const shared = !!snapshot && local === snapshot
   const [importing, setImporting] = useState(false)
-  const [body, setBody] = useState<Appearance['body']>(param.get('body') === 'black' ? 'Black' : 'White')
-  const [three, setThree] = useState(param.get('model') !== '2d')
+  const [body, setBody] = useState<Appearance['body']>(
+    appearance.get('body') === 'black' ? 'Black' : 'White',
+  )
+  const [three, setThree] = useState(appearance.get('model') !== '2d')
   const { dark, toggle: themeToggle } = useTheme()
   const [help, setHelp] = useState(false)
   const [view, setView] = useState(initialView)
@@ -211,6 +224,7 @@ function App() {
     save('pins', JSON.stringify(pins))
   }, [pins])
   useEffect(() => {
+    if (shared) return
     const q = lightingQuery(leds.value)
     if (embedded) q.set('embed', '1')
     if (body === 'Black') q.set('body', 'black')
@@ -231,7 +245,7 @@ function App() {
     if (view === 1) q.set('combo', String(combo))
     history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''))
     if (embedded) setFullLink(shareUrl(false))
-  }, [base, layer, view, key, guide, combo, linux, three, body, tool, leds.value])
+  }, [shared, base, layer, view, key, guide, combo, linux, three, body, tool, leds.value])
   useEffect(() => {
     if (!playing || !guide) return
     if (step >= guide.steps.length - 1) {
@@ -452,6 +466,7 @@ function App() {
         <Imported
           key={serial}
           data={local}
+          hash={shared ? snapshotHash : ''}
           gallery={tool === 'gallery'}
           maps={localMaps}
           dark={dark}
@@ -534,7 +549,13 @@ function App() {
         {!embedded && view !== 3 && (
           <div className="workbar">
             {tool === 'gallery' ? <span style={{ flex: 1 }} /> : live.control}
-            {!tool && view === 0 && <Embed />}
+            {!tool && view === 0 && (
+              <Embed
+                bundled
+                layout={bundledLayout}
+                view={{ path: stack(base, visible), key, combo: -1, three, body, lighting: leds.value }}
+              />
+            )}
             <Tools value={tool} choose={pickTool} />
           </div>
         )}
@@ -814,4 +835,32 @@ function App() {
     </>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+const root = createRoot(document.getElementById('root')!)
+function snapshotError(message: string) {
+  root.render(
+    <main className="wrap">
+      <h1>Could not open layout</h1>
+      <p role="alert">{message}</p>
+      <a href={location.pathname}>Open Explorer</a>
+    </main>,
+  )
+}
+if (!snapshotHash) root.render(<App />)
+else if (snapshotHash.length > maxPayload + '#layout=v1.'.length)
+  snapshotError('This layout link exceeds 64 KiB.')
+else {
+  root.render(
+    <main className="wrap" role="status">
+      Reading shared layout…
+    </main>,
+  )
+  readLayout({ hash: snapshotHash }, (result) => {
+    if ('error' in result) snapshotError(result.error)
+    else root.render(<App snapshot={result.layout} />)
+  })
+}
+// Navigating to a second snapshot with the same query only changes the fragment.
+window.addEventListener('hashchange', (event) => {
+  if ([event.oldURL, event.newURL].some((url) => new URL(url).hash.startsWith('#layout=')))
+    location.reload()
+})

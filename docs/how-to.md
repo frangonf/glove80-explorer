@@ -110,7 +110,16 @@ Each setting affects this browser view. The app has no connection to the physica
 
 Open a built-in guide and select **Copy link**. For a camera preset, select the angle and copy the browser address. The link opens the guide at step one. Free rotation, pan and zoom are local to the current view.
 
-A localhost link only works on a machine serving the app at that address. To share with someone else, copy the link from the [public Explorer](https://glove80.frangonf.com/) or [host your own build](maintaining.md#serve-a-static-build). Imported layouts stay in the tab and are absent from share links.
+A localhost link only works on a machine serving the app at that address. To share with someone else, copy the link from the [public Explorer](https://glove80.frangonf.com/) or [host your own build](maintaining.md#serve-a-static-build).
+
+## Share a layout snapshot
+
+1. Open a file or gallery layout, choose a layer and select **Share layout**. For the bundled keyboard, choose **Embed** and enable **Include full layout snapshot**. Leave it off to share a guided walkthrough.
+2. Review every layer for private text. Anyone who can read the link, HTML or file can recover the layout name, bindings, combos, labels, descriptions and colors. Check any import notes for skipped items.
+3. Choose **Copy HTML** for an iframe or **Copy share link** for the full viewer. In the iframe, **Open Explorer** keeps the snapshot and current selection. Live input stays off inside the frame.
+4. If a chat app trims the link, choose **Download layout snapshot**. The recipient can reopen the JSON through **Import**. The file contains the layout only. Links also carry the current view.
+
+A snapshot captures the parsed layout at sharing time. Keep the original files for editing and firmware builds. The viewer omits custom behavior definitions, firmware LED maps and guided lessons.
 
 ## Embed or download a guide
 

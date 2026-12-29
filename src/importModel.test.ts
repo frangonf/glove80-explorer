@@ -40,3 +40,7 @@ it('links the World and Emoji thumb holds in the community editor layout', () =>
   expect(isMomentary('&to 2')).toBe(false)
   expect(localCell(layers, '&mt LCTRL TAB')).toMatchObject({ tap: 'Tab', hold: 'Ctrl' })
 })
+
+it('keeps unfamiliar keycodes as plain text in shared layouts', () => {
+  expect(localCell(layers, '&kp constructor').detail).toBe('constructor')
+})

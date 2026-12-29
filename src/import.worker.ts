@@ -1,11 +1,15 @@
 import { parseMoergo } from './parseMoergo'
 import { parseZmk } from './parseZmk'
 import type { ImportRequest, ImportResponse } from './importTypes'
+import { decodeSnapshot } from './snapshot'
 
-// No I/O. Only sources explicitly selected by the user enter this worker.
-self.onmessage = ({ data }: MessageEvent<ImportRequest>) => {
+self.onmessage = async ({ data }: MessageEvent<ImportRequest | { hash: string }>) => {
   let response: ImportResponse
   try {
+    if ('hash' in data) {
+      self.postMessage({ layout: await decodeSnapshot(data.hash) })
+      return
+    }
     const { filename, files } = data
     const source = files[filename].replace(/^\uFEFF/, '').trim()
     if (!source || source.includes('\0'))
