@@ -553,7 +553,15 @@ function App({ snapshot }: { snapshot?: ImportedLayout }) {
               <Embed
                 bundled
                 layout={bundledLayout}
-                view={{ path: stack(base, visible), key, combo: -1, three, body, lighting: leds.value }}
+                view={{
+                  // Held layers can arrive in press order. Snapshots restore them in priority order.
+                  path: [...new Set(shown)].sort((a, b) => a - b),
+                  key,
+                  combo: -1,
+                  three,
+                  body,
+                  lighting: leds.value,
+                }}
               />
             )}
             <Tools value={tool} choose={pickTool} />
@@ -841,7 +849,13 @@ function snapshotError(message: string) {
     <main className="wrap">
       <h1>Could not open layout</h1>
       <p role="alert">{message}</p>
-      <a href={location.pathname}>Open Explorer</a>
+      <a
+        href={location.pathname}
+        target={embedded ? '_blank' : undefined}
+        rel={embedded ? 'noreferrer' : undefined}
+      >
+        Open Explorer
+      </a>
     </main>,
   )
 }

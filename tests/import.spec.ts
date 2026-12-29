@@ -226,11 +226,14 @@ test('a ZMK snapshot opens in 3D with the shared camera, even in a narrow iframe
   const frame = page.frameLocator('iframe')
   await expect(frame.getByLabel('Camera angle')).toHaveValue('Profile', { timeout: 20000 })
   await expect(frame.locator('.replica [data-pos]')).toHaveCount(80)
+  const link = frame.getByRole('link', { name: 'Open Explorer' })
+  await frame.getByLabel('Camera angle').selectOption('Rear')
+  await link.dispatchEvent('contextmenu')
+  await expect(link).toHaveAttribute('href', /camera=rear.*#layout=/)
   await frame.getByLabel('Camera angle').selectOption('Top')
-  const [full] = await Promise.all([
-    page.waitForEvent('popup'),
-    frame.getByRole('link', { name: 'Open Explorer' }).click(),
-  ])
+  await link.dispatchEvent('pointerdown', { button: 1 })
+  await expect(link).toHaveAttribute('href', /camera=top.*#layout=/)
+  const [full] = await Promise.all([page.waitForEvent('popup'), link.click()])
   await expect(full.getByLabel('Camera angle')).toHaveValue('Top', { timeout: 20000 })
   await expect(full.locator('.local-picker option')).toHaveCount(4)
 })

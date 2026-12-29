@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 import { ArrowUpRight, CodeXml, X } from 'lucide-react'
 import type { ImportedLayout } from './importTypes'
 import type { BodyColor } from './casePlan'
@@ -21,7 +21,8 @@ export type SnapshotView = {
 
 export function snapshotUrl(hash: string, view: SnapshotView, compact: boolean) {
   const page = new URL(location.pathname, location.origin)
-  const q = lightingQuery(view.lighting)
+  // Per-layer lighting needs firmware maps which snapshots do not carry.
+  const q = view.lighting.effect === 'Layer' ? new URLSearchParams() : lightingQuery(view.lighting)
   q.set('layer', String(view.path.at(-1)))
   if (view.path.length > 1) q.set('path', view.path.slice(0, -1).join(','))
   if (view.key >= 0) q.set('key', String(view.key))
@@ -75,15 +76,19 @@ export function shareUrl(compact: boolean) {
 }
 
 export function OpenExplorer({ href, current }: { href: string; current?: () => string }) {
+  // The 3D viewer can update camera presets without re-rendering this link.
+  function refresh(event: SyntheticEvent<HTMLAnchorElement>) {
+    event.currentTarget.href = current ? current() : shareUrl(false)
+  }
   return (
     <a
       className="open-explorer"
       target="_blank"
       rel="noreferrer"
       href={href}
-      onClick={(e) => {
-        e.currentTarget.href = current ? current() : shareUrl(false)
-      }}
+      onPointerDown={refresh}
+      onContextMenu={refresh}
+      onClick={refresh}
     >
       Open Explorer <ArrowUpRight size={15} />
     </a>
