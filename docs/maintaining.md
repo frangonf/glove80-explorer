@@ -30,6 +30,14 @@ mise run e2e
 
 If Chromium is already installed, you can supply its executable path in `CHROMIUM_PATH`. The [Playwright configuration](../playwright.config.ts) starts a separate production preview on port 5187. Set `EXPLORER_TEST_PORT` to choose another free port. The suite exercises both themes, keyboard and touch navigation, imports, WebGL interaction, fallback and print layout. It uses software rendering for 3D checks.
 
+## Dependency updates
+
+[Dependabot](../.github/dependabot.yml) opens weekly grouped pull requests for npm and GitHub Actions. [dependabot-automerge.yml](../.github/workflows/dependabot-automerge.yml) squash-merges them once the required checks pass when every bump is a patch or minor update (patch only below 1.0). Review and merge the rest by hand.
+
+An hourly job merges `main` into auto-merge pull requests that fell behind. It uses a token from the `frangonf-dependency-bot` GitHub App, whose credentials are in the `dependency-automation` environment. The App needs read and write access to **Contents**, **Pull requests** and **Workflows** on this repository.
+
+These merges do not publish the site. The next push to `main` does, or you can run the [site workflow](../.github/workflows/site.yml) by hand.
+
 ## Refresh the bundled layout
 
 Use this procedure for Fran’s modular fork. To inspect someone else’s layout, [import it in the browser](how-to.md#open-a-moergo-layout).
