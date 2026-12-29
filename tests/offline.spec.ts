@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('reloads a deep link and opens a new lazy tool offline', async ({ page, context }) => {
   await page.goto('/?os=linux&layer=16')
-  const board = page.getByRole('group', { name: 'Glove80 · Cursor', exact: true })
+  const board = page.getByRole('group', { name: '3D Glove80 · Cursor', exact: true })
   await expect(board).toBeVisible()
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready

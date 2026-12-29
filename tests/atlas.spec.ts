@@ -21,7 +21,7 @@ test('layer graph follows source bindings and navigates to another OS', async ({
 })
 
 test('verified revision preview updates the board and plays key changes', async ({ page }) => {
-  await page.goto('/?tool=history')
+  await page.goto('/?model=2d&tool=history')
   const history = page.getByRole('region', { name: 'Revision comparison' })
   await expect(history).toBeVisible()
   if (!(await history.getByRole('button', { name: 'Reset example' }).count())) {

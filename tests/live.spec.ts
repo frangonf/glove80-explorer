@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('live input handles overlap, release, blur, pause and text entry without storing keys', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/?model=2d')
   const key = (n: number) => page.locator('.stage [data-pos="' + n + '"]')
   const lit = (n: number, value = true) => expect(key(n)).toHaveAttribute('aria-pressed', String(value))
   await lit(35, false)
@@ -69,7 +69,7 @@ test('ambiguous key outputs light all candidates and cannot score a drill', asyn
 })
 
 test('imported display labels do not change the key that lights up', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?model=2d')
   const layout = {
     keyboard: 'glove80',
     title: 'Decorations',

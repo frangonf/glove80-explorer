@@ -1,9 +1,33 @@
 import { describe, expect, it } from 'vitest'
-import { Box3, Group, Mesh, Vector3 } from 'three'
+import { Box3, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import { positions } from '../model'
-import { bodyFeet, capGeometry, capRise, caseAssembly, keyPose, pitchMM, restFeet } from './geometry'
+import {
+  bodyFeet,
+  capGeometry,
+  capRise,
+  caseAssembly,
+  keyPose,
+  pitchMM,
+  restFeet,
+  setBodyColor,
+} from './geometry'
 
 describe('physical model', () => {
+  it('changes the shell, plate and palm rests while keeping rubber feet dark', () => {
+    const side = caseAssembly(false)
+    const color = (name: string) =>
+      ((side.getObjectByName(name) as Mesh).material as MeshStandardMaterial).color.getHex()
+    const colors = () => ['plate', 'case', 'palm'].map(color)
+    const white = colors()
+    const foot = color('foot')
+    expect(white.every((value) => value > 0xdddddd)).toBe(true)
+    setBodyColor(side, 'Black')
+    expect(colors().every((value) => value < 0x444444)).toBe(true)
+    expect(color('foot')).toBe(foot)
+    setBodyColor(side, 'White')
+    expect(colors()).toEqual(white)
+  })
+
   it('fits MoErgo’s published dimensions with and without palm rests', () => {
     // Measure the actual case and cap meshes at rest, excluding the shadow planes.
     const left = caseAssembly(false)

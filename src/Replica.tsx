@@ -14,7 +14,7 @@ import { layers, positions } from './model'
 import { faces } from './replica/key'
 import { angles, type Angle, createView } from './replica/view'
 import { ModelSettings } from './replica/Settings'
-import { defaults } from './replica/setup'
+import { defaults, type Setup } from './replica/setup'
 import { pageFor, pageSize } from './replica/layerStack'
 import './replica.css'
 
@@ -45,8 +45,9 @@ export default function Replica(props: ReplicaProps) {
   const [pan, setPan] = useState(false)
   const [focus, setFocus] = useState(0)
   const visible = (k: number) => !hand || positions[k].id.startsWith(hand === 1 ? 'LH' : 'RH')
-  const [setup, setSetup] = useState(() => ({
+  const [setup, setSetup] = useState<Setup>(() => ({
     ...defaults,
+    body: initial.get('body') === 'black' ? 'Black' : defaults.body,
     hands: initial.get('hands') === '1',
     follow: initial.get('follow') === '1',
   }))
@@ -141,6 +142,8 @@ export default function Replica(props: ReplicaProps) {
     const q = url.searchParams
     if (angle === 'Perspective' || angle === 'Custom') q.delete('camera')
     else q.set('camera', angle.toLowerCase())
+    if (setup.body === 'Black') q.set('body', 'black')
+    else q.delete('body')
     if (rests) q.set('rests', '1')
     else q.delete('rests')
     if (expanded) q.set('explode', '1')
@@ -150,7 +153,7 @@ export default function Replica(props: ReplicaProps) {
     if (setup.follow) q.set('follow', '1')
     else q.delete('follow')
     if (url.href !== location.href) history.replaceState(null, '', url.href)
-  }, [angle, rests, expanded, setup.hands, setup.follow])
+  }, [angle, rests, expanded, setup.body, setup.hands, setup.follow])
   if (unavailable)
     return (
       <div
@@ -373,7 +376,7 @@ export default function Replica(props: ReplicaProps) {
               }}
             >
               <Layers3 />
-              <span>Explode</span>
+              <span>Exploded view</span>
             </button>
             <ModelSettings
               value={setup}

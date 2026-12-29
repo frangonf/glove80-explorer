@@ -258,12 +258,37 @@ function fastener(
   return inset
 }
 
+const bodyColors = {
+  White: { trim: '#f5f5f4', shell: '#e5e6e8', palm: '#eeeef0' },
+  Black: { trim: '#383b44', shell: '#282932', palm: '#38383e' },
+}
+
+export function setBodyColor(side: T.Group, color: keyof typeof bodyColors) {
+  // LED simulation clones each plate material, so use the current meshes.
+  side.traverse((part) => {
+    if (!(part instanceof T.Mesh && part.material instanceof T.MeshStandardMaterial)) return
+    const { name } = part.material
+    if (name === 'trim' || name === 'shell' || name === 'palm')
+      part.material.color.set(bodyColors[color][name])
+  })
+}
+
 export function caseAssembly(shadows = true) {
   const group = new T.Group()
-  const graphite = new T.MeshStandardMaterial({ color: '#383b44', roughness: 0.47, metalness: 0.16 })
-  const shellMaterial = new T.MeshStandardMaterial({ color: '#282932', roughness: 0.52, metalness: 0.1 })
+  const trim = new T.MeshStandardMaterial({
+    name: 'trim',
+    color: bodyColors.White.trim,
+    roughness: 0.47,
+    metalness: 0.16,
+  })
+  const shellMaterial = new T.MeshStandardMaterial({
+    name: 'shell',
+    color: bodyColors.White.shell,
+    roughness: 0.52,
+    metalness: 0.1,
+  })
   const rubber = new T.MeshStandardMaterial({ color: '#131417', roughness: 0.84 })
-  const shell = new T.Mesh(curvedPlate(outline(), shellHeight, 0.24, bevel), graphite)
+  const shell = new T.Mesh(curvedPlate(outline(), shellHeight, 0.24, bevel), trim)
   shell.name = 'plate'
   shell.receiveShadow = true
   const base = new T.Mesh(curvedPlate(outline(), shellHeight, 0.29, 0.034), shellMaterial)
@@ -272,18 +297,18 @@ export function caseAssembly(shadows = true) {
   group.add(
     shell,
     base,
-    legs(bodyFeet, (x, z) => shellHeight(x, z) - 0.39, graphite, rubber),
+    legs(bodyFeet, (x, z) => shellHeight(x, z) - 0.39, trim, rubber),
   )
   const rest = new T.Group()
   const pad = new T.Mesh(
     curvedPlate(restOutline(), restHeight, 0.157, 0.041),
-    new T.MeshStandardMaterial({ color: '#38383e', roughness: 0.68 }),
+    new T.MeshStandardMaterial({ name: 'palm', color: bodyColors.White.palm, roughness: 0.68 }),
   )
   pad.name = 'palm'
   pad.receiveShadow = true
   rest.add(
     pad,
-    legs(restFeet, (x, z) => restHeight(x, z) - 0.103, graphite, rubber),
+    legs(restFeet, (x, z) => restHeight(x, z) - 0.103, trim, rubber),
   )
   if (shadows) {
     group.add(contactShadow(outline(), bodyFeet))
@@ -324,7 +349,7 @@ export function caseAssembly(shadows = true) {
     )
     bracket.rotation.x = -Math.atan2(top - y, 1.23)
     bracket.position.set(x - halfSpan, (top + y) / 2, 6.72 - 4.1)
-    const knob = new T.Mesh(new T.CylinderGeometry(0.217, 0.207, 0.142, 32), graphite)
+    const knob = new T.Mesh(new T.CylinderGeometry(0.217, 0.207, 0.142, 32), trim)
     knob.position.set(x - halfSpan, y - 0.061, 6.38 - 4.1)
     rest.add(bracket, knob, fastener(x, 6.38, y - 0.131, new T.Vector3(0, 1, 0), rubber, metal, 0.183))
   }
@@ -357,11 +382,11 @@ export function caseAssembly(shadows = true) {
   enclosure.position.z = 0.775
   controls.add(enclosure)
   box(4.39, 0.76, 1.55, 0.075, shellMaterial, 0, 0.422, 0.775)
-  box(2.15, 0.66, 0.05, 0.05, graphite, 1.07, 0.407, -0.003)
+  box(2.15, 0.66, 0.05, 0.05, trim, 1.07, 0.407, -0.003)
   box(0.576, 0.2, 0.05, 0.088, rubber, 1.56, 0.375, -0.029)
   box(0.515, 0.176, 0.05, 0.08, metal, 1.56, 0.375, -0.035)
   box(0.485, 0.135, 0.05, 0.06, rubber, 1.56, 0.375, -0.04)
-  box(0.357, 0.035, 0.05, 0.015, graphite, 1.56, 0.375, -0.045)
+  box(0.357, 0.035, 0.05, 0.015, trim, 1.56, 0.375, -0.045)
   box(0.104, 0.045, 0.045, 0.02, rubber, 1.184, 0.33, -0.029)
   const button = new T.Mesh(
     new T.CylinderGeometry(0.16, 0.16, 0.074, 32),

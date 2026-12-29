@@ -4,7 +4,7 @@ const button = (page: Page, name: string) =>
   page.locator('.study').getByRole('button', { name, exact: true })
 
 test('write follows Unicode, pauses, scrubs and inserts a shortcut', async ({ page }) => {
-  await page.goto('/?tool=write')
+  await page.goto('/?model=2d&tool=write')
   const field = page.getByLabel('Text to play')
   await field.fill('')
   await field.pressSequentially('a/b')
@@ -37,7 +37,7 @@ test('write follows Unicode, pauses, scrubs and inserts a shortcut', async ({ pa
 test('practice consumes repeated clicks, shows hints, and restores only aggregate results', async ({
   page,
 }) => {
-  await page.goto('/?tool=practice')
+  await page.goto('/?model=2d&tool=practice')
   await button(page, 'Start practice').click()
   const card = page.locator('.study-drill')
   await expect(card).toContainText('Copy')
@@ -67,7 +67,7 @@ test('practice consumes repeated clicks, shows hints, and restores only aggregat
 
 test('analysis loads local text, compares seven layouts and fits a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 720 })
-  await page.goto('/?tool=analyze')
+  await page.goto('/?model=2d&tool=analyze')
   await page
     .getByLabel('Sample file')
     .setInputFiles({ name: 'example.txt', mimeType: 'text/plain', buffer: Buffer.from('aqaqj') })
