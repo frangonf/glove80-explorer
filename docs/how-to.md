@@ -79,7 +79,7 @@ Move **First to last key** to 49 ms, then 50 ms. The result changes from **Insid
 
 ## Inspect the keyboard in 3D
 
-Select **3D** and drag the board to orbit. Hold Shift while dragging or use the **Orbit** button to switch to pan. Use the zoom buttons for a closer view. On a small screen, select **Left** or **Right**.
+Explorer opens in **3D** with a white body. Choose **3D settings** → **Body color** → **Black** to change the case and palm rests independently of the keycaps. Drag the board to orbit. Hold Shift while dragging or use the **Orbit** button to switch to pan. Use the zoom buttons for a closer view. On a small screen, select **Left** or **Right**.
 
 - Use **Profile** with **Palm rests** to see how the finger rows curve.
 - Use **Rear** to see the ports or **Underside** to see the mounting points.

@@ -61,7 +61,7 @@ export function ModelSettings({
       </label>
     )
   }
-  function select<K extends 'finish' | 'glow' | 'stem'>(
+  function select<K extends 'body' | 'finish' | 'glow' | 'stem'>(
     name: K,
     title: string,
     choices: readonly string[],
@@ -89,7 +89,7 @@ export function ModelSettings({
           const el = panel.current!
           el.style.left = Math.max(10, Math.min(innerWidth - 319, rect.left)) + 'px'
           el.style.bottom =
-            Math.max(10, Math.min(innerHeight - (onLighting ? 502 : 453), innerHeight - rect.top + 9)) +
+            Math.max(10, Math.min(innerHeight - (onLighting ? 538 : 489), innerHeight - rect.top + 9)) +
             'px'
         }}
       >
@@ -140,6 +140,7 @@ export function ModelSettings({
         {range('tent', 'Tenting', 20, 1, '°')}
         {range('gap', 'Extra split', 160, 5, ' mm')}
         <hr />
+        {select('body', 'Body color', ['White', 'Black'])}
         {select('stem', 'Switch color', Object.keys(stems))}
         {select('finish', 'Keycaps', finishes)}
         {simulated ? (

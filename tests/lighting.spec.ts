@@ -8,7 +8,7 @@ const slider = (page: Page, key: string) => page.getByRole('slider', { name: 'LE
 
 test('System bindings drive the firmware effect, parameters and power', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/?layer=22')
+  await page.goto('/?model=2d&layer=22')
   await cap(page, 27).click()
   const effect = page.getByLabel('LED effect', { exact: true })
   await expect(effect).toHaveValue('Swirl')
@@ -44,7 +44,7 @@ test('System bindings drive the firmware effect, parameters and power', async ({
 
 test('layer locks, missing Linux maps, animation, status and mobile controls', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
-  await page.goto('/?rgb=layer')
+  await page.goto('/?model=2d&rgb=layer')
   const effect = page.getByLabel('LED effect', { exact: true })
   await expect(effect).toHaveValue('Layer')
   expect(await color(page, 71)).toBe('#000048')
@@ -68,7 +68,7 @@ test('layer locks, missing Linux maps, animation, status and mobile controls', a
 test('both Sunaku gallery layouts use the pinned LED map independently of editor colors', async ({
   page,
 }) => {
-  await page.goto('/?tool=gallery')
+  await page.goto('/?model=2d&tool=gallery')
   for (const name of ['Glorious Engrammer v42-rc6 (preview)', 'Glorious Engrammer v52']) {
     await button(page, 'Open ' + name).click()
     await button(page, 'LEDs').click()
@@ -134,7 +134,7 @@ test('3D switches and keycaps respond on both halves with no shader failures', a
 test('replaying the System layer restores each LED setting without repeated increments', async ({
   page,
 }) => {
-  await page.goto('/?tool=simulate&layer=22')
+  await page.goto('/?model=2d&tool=simulate&layer=22')
   await expect(page.getByRole('region', { name: 'Gesture simulator' })).toBeVisible()
   await cap(page, 27).click()
   await expect(button(page, 'LED power on/off')).toHaveAttribute('aria-pressed', 'true')
@@ -151,8 +151,8 @@ test('replaying the System layer restores each LED setting without repeated incr
 test('tapping Magic with LEDs off wakes just the status display and can be replayed', async ({
   page,
 }) => {
-  for (const path of ['/', '/?tool=simulate']) {
-    await page.goto(path)
+  for (const simulate of [false, true]) {
+    await page.goto(simulate ? '/?model=2d&tool=simulate' : '/?model=2d')
     await cap(page, 64).focus()
     await page.keyboard.press('Enter')
     const status = button(page, 'Magic status example')
@@ -160,7 +160,7 @@ test('tapping Magic with LEDs off wakes just the status display and can be repla
     await expect(button(page, 'LED power on/off')).toHaveAttribute('aria-pressed', 'false')
     await expect.poll(() => color(page, 71)).not.toBe('transparent')
     expect(await color(page, 72)).toBe('transparent')
-    if (path !== '/') {
+    if (simulate) {
       const timeline = page.getByLabel('Event timeline')
       await timeline.press('Home')
       await expect(status).toHaveAttribute('aria-pressed', 'false')
@@ -171,8 +171,9 @@ test('tapping Magic with LEDs off wakes just the status display and can be repla
 })
 
 test('LED controls have readable labels and contrast in each theme', async ({ page }) => {
-  await page.goto('/?rgb=layer')
+  await page.goto('/?model=2d&rgb=layer')
   await page.getByLabel('LED effect', { exact: true }).waitFor()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const dark of [false, true]) {
     if (dark) await button(page, 'Use dark theme').click()
     const { violations } = await new AxeBuilder({ page })

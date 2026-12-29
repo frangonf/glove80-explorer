@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 test('pin a thumb, tap copy and rewind virtual output', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?model=2d')
   await page.getByRole('button', { name: 'Tools', exact: true }).click()
   await page.getByRole('button', { name: 'Simulate', exact: true }).click()
   await page.getByRole('button', { name: 'Hold next key' }).click()

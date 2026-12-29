@@ -15,6 +15,7 @@ export function shareUrl(compact: boolean) {
     'layer',
     'key',
     'model',
+    'body',
     'rests',
     'camera',
     'explode',

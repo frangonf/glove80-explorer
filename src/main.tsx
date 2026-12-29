@@ -122,7 +122,7 @@ function App() {
   const [serial, setSerial] = useState(0)
   const [local, setLocal] = useState<ImportedLayout>()
   const [importing, setImporting] = useState(false)
-  const [three, setThree] = useState(param.get('model') === '3d')
+  const [three, setThree] = useState(param.get('model') !== '2d')
   const [dark, setDark] = useState(get('theme') === 'dark')
   const [help, setHelp] = useState(false)
   const [view, setView] = useState(initialView)
@@ -215,13 +215,12 @@ function App() {
     const q = lightingQuery(leds.value)
     if (embedded) q.set('embed', '1')
     if (three) {
-      q.set('model', '3d')
       const previous = new URLSearchParams(location.search)
-      for (const field of ['camera', 'rests', 'explode', 'hands', 'follow']) {
+      for (const field of ['body', 'camera', 'rests', 'explode', 'hands', 'follow']) {
         const value = previous.get(field)
         if (value) q.set(field, value)
       }
-    }
+    } else q.set('model', '2d')
     if (tool) q.set('tool', tool)
     if (linux) q.set('os', 'linux')
     if (base % 32) q.set('base', String(base % 32))

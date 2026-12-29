@@ -31,7 +31,7 @@ function json() {
 test('open a MoErgo export, switch layers, inspect combos and return to the original board', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/?model=2d')
   const posts: string[] = []
   page.on('request', (req) => {
     if (req.method() !== 'GET' || req.url().includes('Private')) posts.push(req.url())
@@ -65,7 +65,7 @@ test('open a MoErgo export, switch layers, inspect combos and return to the orig
 test('bundled example and paste work, invalid file leaves the previous layout available', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/?model=2d')
   await page.getByLabel('Import layout').click()
   await page.getByText('Try example').click()
   await expect(page.locator('.local-picker option')).toHaveCount(4)
@@ -81,7 +81,7 @@ test('bundled example and paste work, invalid file leaves the previous layout av
   await expect(page.locator('.stage [data-pos="9"]')).toHaveText('F10')
 })
 test('imports a local ZMK file with a relative layer include and searches it', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?model=2d')
   await page.getByLabel('Import layout').click()
   await page.locator('input[accept]').setInputFiles([
     {
@@ -115,7 +115,7 @@ test('WebGL scene has 80 projected targets, supports clicks, orbit reset and imp
   await expect(angle).toHaveValue('Profile')
   await palm.click()
   await page.getByRole('button', { name: 'Reset camera' }).click()
-  await expect(page).toHaveURL('/?model=3d')
+  await expect(page).toHaveURL('/')
   const key = board.locator('[data-pos="35"]')
   await expect(key).toBeInViewport()
   await key.click()
@@ -154,7 +154,7 @@ test('WebGL-unavailable browsers keep a usable two-dimensional layout', async ({
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null
   })
-  await page.goto('/?model=3d')
+  await page.goto('/')
   await expect(page.locator('.replica-fallback')).toBeVisible()
   await expect(page.locator('.stage .board [data-pos]')).toHaveCount(80)
 })

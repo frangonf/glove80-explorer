@@ -29,7 +29,8 @@ test('keyboard and guide controls fit small screens', async ({ page }) => {
 for (const dark of [false, true])
   test('automated accessibility scan · ' + (dark ? 'dark' : 'light'), async ({ page }) => {
     await page.goto('/')
-    await page.locator('.board').waitFor()
+    await page.locator('.replica').waitFor()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     if (dark) await page.getByLabel('Use dark theme').click()
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -52,6 +53,6 @@ test('touch screen switches hands and opens an inspector', async ({ browser }) =
   await thumb.tap()
   await expect(page.locator('.inspector')).toContainText('RH T5')
   await page.getByRole('button', { name: 'Open Mouse', exact: true }).tap()
-  await expect(page.locator('.board')).toHaveAccessibleName('Glove80 · Mouse')
+  await expect(page.locator('.replica')).toHaveAccessibleName('3D Glove80 · Mouse')
   await page.close()
 })

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { bodyFeet, capGeometry, caseAssembly, halfSpan, pitchMM } from './geometry'
+import { bodyFeet, capGeometry, caseAssembly, halfSpan, pitchMM, setBodyColor } from './geometry'
 import { bankLighting, buildKeys, switches, type Face } from './key'
 
 import { createHand } from './hands'
@@ -366,6 +366,11 @@ export function createView(
         keyLight.shadow.camera.left = -range
         keyLight.shadow.camera.right = range
         keyLight.shadow.camera.updateProjectionMatrix()
+      }
+      if (next.body !== settings.body) {
+        setBodyColor(left, next.body)
+        setBodyColor(right, next.body)
+        invalidate()
       }
       if (next.stem !== settings.stem) {
         banks.forEach((bank) => bank.red.color.set(stems[next.stem]))

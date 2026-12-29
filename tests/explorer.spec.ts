@@ -15,7 +15,7 @@ async function chooseLayer(page: Page, id: number, name: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?model=2d')
   await expect(board(page, 'QWERTY').getByRole('button')).toHaveCount(80)
 })
 
