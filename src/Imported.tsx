@@ -18,12 +18,13 @@ import type { LightingMaps } from './lighting/types'
 import { useLive } from './live/Live'
 import { Search } from './Controls'
 import { Scene, Dimension } from './Scene'
+import { BodyPicker, type Appearance } from './BodyPicker'
 import Board from './Board'
 import { positions, layerId, type Result } from './model'
 import { importedData, isMomentary } from './importModel'
 import type { ImportedLayout } from './importTypes'
 
-type Props = {
+type Props = Appearance & {
   maps?: LightingMaps
   gallery: boolean
   data: ImportedLayout
@@ -43,6 +44,8 @@ export default function Imported({
   themeToggle,
   three,
   setThree,
+  body,
+  setBody,
   replace,
   close,
 }: Props) {
@@ -305,6 +308,8 @@ export default function Imported({
               data-zoomed={zoom > 100}
             >
               <Scene
+                body={body}
+                setBody={setBody}
                 three={three}
                 dark={dark}
                 zoom={zoom}
@@ -358,6 +363,7 @@ export default function Imported({
                 </button>
               ))}
             </div>
+            {!three && <BodyPicker body={body} setBody={setBody} />}
             <div className="zoom">
               <button aria-label="Zoom out" disabled={zoom <= 75} onClick={() => setZoom(zoom - 25)}>
                 <Minus size={15} />
@@ -376,6 +382,7 @@ export default function Imported({
             {layerId(visible)} · {layerName}
           </h2>
           <Board
+            body={body}
             base={0}
             layer={visible}
             layerName={layerName}

@@ -43,3 +43,22 @@
 .cap[role='button']:active .travel {
   transform: translateY(3px) scale(0.97);
 }
+.stage-foot > .body-picker,
+.replica-fallback > .body-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.body-picker select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  height: 34px;
+  padding-inline: 8px;
+  cursor: pointer;
+}

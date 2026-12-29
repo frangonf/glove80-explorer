@@ -1,4 +1,4 @@
-import { centers } from '../Board'
+import { boardCenters } from '../Board'
 import { frameLayout, height, vector, width, type ExportProps } from './graphics'
 
 export const seconds = 2
@@ -47,7 +47,7 @@ function paint(
   // Pulse the physical targets. A dashed amber outline on the underlying
   // release frame remains visible after the pulse fades.
   for (const key of step.keys) {
-    const c = centers[key]
+    const c = boardCenters[key]
     ctx.beginPath()
     ctx.arc(x + (c.x + 55) * factor, y + (c.y + 42) * factor, factor * (54 + 25 * u), 0, 2 * Math.PI)
     ctx.lineWidth = 5

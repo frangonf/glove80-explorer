@@ -9,6 +9,7 @@ import {
   ChevronRight,
   ArrowLeft,
 } from 'lucide-react'
+import { BodyPicker, type Appearance } from './BodyPicker'
 import Board, { type Props } from './Board'
 import { layers, positions } from './model'
 import { faces } from './replica/key'
@@ -18,7 +19,7 @@ import { defaults, type Setup } from './replica/setup'
 import { pageFor, pageSize } from './replica/layerStack'
 import './replica.css'
 
-type ReplicaProps = Props & { dark?: boolean; zoom?: number; hand?: number }
+type ReplicaProps = Props & Appearance & { dark?: boolean; zoom?: number; hand?: number }
 type Gesture = {
   layer: number | null
   key: number | null
@@ -47,7 +48,6 @@ export default function Replica(props: ReplicaProps) {
   const visible = (k: number) => !hand || positions[k].id.startsWith(hand === 1 ? 'LH' : 'RH')
   const [setup, setSetup] = useState<Setup>(() => ({
     ...defaults,
-    body: initial.get('body') === 'black' ? 'Black' : defaults.body,
     hands: initial.get('hands') === '1',
     follow: initial.get('follow') === '1',
   }))
@@ -110,6 +110,7 @@ export default function Replica(props: ReplicaProps) {
     camera.current?.update(
       {
         ...setup,
+        body: props.body,
         hands: forceHands || setup.hands,
         dark,
         zoom,
@@ -142,8 +143,6 @@ export default function Replica(props: ReplicaProps) {
     const q = url.searchParams
     if (angle === 'Perspective' || angle === 'Custom') q.delete('camera')
     else q.set('camera', angle.toLowerCase())
-    if (setup.body === 'Black') q.set('body', 'black')
-    else q.delete('body')
     if (rests) q.set('rests', '1')
     else q.delete('rests')
     if (expanded) q.set('explode', '1')
@@ -153,7 +152,7 @@ export default function Replica(props: ReplicaProps) {
     if (setup.follow) q.set('follow', '1')
     else q.delete('follow')
     if (url.href !== location.href) history.replaceState(null, '', url.href)
-  }, [angle, rests, expanded, setup.body, setup.hands, setup.follow])
+  }, [angle, rests, expanded, setup.hands, setup.follow])
   if (unavailable)
     return (
       <div
@@ -163,6 +162,7 @@ export default function Replica(props: ReplicaProps) {
       >
         <p role="status">WebGL 2 is unavailable. Showing the interactive 2D layout.</p>
         <Board {...props} />
+        <BodyPicker body={props.body} setBody={props.setBody} />
       </div>
     )
   function hover(k: number | null) {
@@ -380,6 +380,8 @@ export default function Replica(props: ReplicaProps) {
             </button>
             <ModelSettings
               value={setup}
+              body={props.body}
+              setBody={props.setBody}
               forcedHands={forceHands}
               simulated={!!props.ledFrame}
               onLighting={props.onLighting}

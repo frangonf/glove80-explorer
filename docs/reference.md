@@ -114,7 +114,7 @@ Append one of these query strings to the [public Explorer URL](https://glove80.f
 | `?os=linux&layer=31`                               | Linux Magic, firmware layer 63                        |
 | `?view=compare&layer=16&key=39`                    | Copy on Cursor at `LH C1R4`                           |
 | `?model=2d`                                        | Flat keyboard instead of the default 3D view          |
-| `?body=black`                                      | Black 3D body instead of white                        |
+| `?body=black`                                      | Black body in either 2D or 3D                         |
 | `?model=3d&camera=profile&rests=1`                 | Side profile with palm rests                          |
 | `?model=3d&rgb=swirl&brightness=84&saturation=100` | Animated LEDs at 84% brightness                       |
 | `?model=3d&rgb=layer&caps=1`                       | Base indicator map with Caps Lock on                  |

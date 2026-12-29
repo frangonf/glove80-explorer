@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useTheme } from './Theme'
 import { Scene, Dimension } from './Scene'
+import { BodyPicker, type Appearance } from './BodyPicker'
 import ImportDialog from './ImportDialog'
 import Imported from './Imported'
 import { Upload } from 'lucide-react'
@@ -121,6 +122,7 @@ function App() {
   const [serial, setSerial] = useState(0)
   const [local, setLocal] = useState<ImportedLayout>()
   const [importing, setImporting] = useState(false)
+  const [body, setBody] = useState<Appearance['body']>(param.get('body') === 'black' ? 'Black' : 'White')
   const [three, setThree] = useState(param.get('model') !== '2d')
   const { dark, toggle: themeToggle } = useTheme()
   const [help, setHelp] = useState(false)
@@ -209,9 +211,10 @@ function App() {
   useEffect(() => {
     const q = lightingQuery(leds.value)
     if (embedded) q.set('embed', '1')
+    if (body === 'Black') q.set('body', 'black')
     if (three) {
       const previous = new URLSearchParams(location.search)
-      for (const field of ['body', 'camera', 'rests', 'explode', 'hands', 'follow']) {
+      for (const field of ['camera', 'rests', 'explode', 'hands', 'follow']) {
         const value = previous.get(field)
         if (value) q.set(field, value)
       }
@@ -226,7 +229,7 @@ function App() {
     if (view === 1) q.set('combo', String(combo))
     history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''))
     if (embedded) setFullLink(shareUrl(false))
-  }, [base, layer, view, key, guide, combo, linux, three, tool, leds.value])
+  }, [base, layer, view, key, guide, combo, linux, three, body, tool, leds.value])
   useEffect(() => {
     if (!playing || !guide) return
     if (step >= guide.steps.length - 1) {
@@ -453,6 +456,8 @@ function App() {
           themeToggle={themeToggle}
           three={three}
           setThree={setThree}
+          body={body}
+          setBody={setBody}
           replace={() => setImporting(true)}
           close={() => setLocal(undefined)}
         />
@@ -606,6 +611,8 @@ function App() {
                   data-zoomed={zoom > 100}
                 >
                   <Scene
+                    body={body}
+                    setBody={setBody}
                     three={three}
                     dark={dark}
                     zoom={zoom}
@@ -682,6 +689,7 @@ function App() {
                     </button>
                   ))}
                 </div>
+                {!three && <BodyPicker body={body} setBody={setBody} />}
                 <div className="zoom">
                   <button aria-label="Zoom out" disabled={zoom <= 75} onClick={() => setZoom(zoom - 25)}>
                     <Minus size={15} />

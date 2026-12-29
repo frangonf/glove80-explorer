@@ -1,6 +1,7 @@
 import { useId, useRef, useLayoutEffect } from 'react'
 import { layers, positions, resolve, rgb, stack, type Cell } from './model'
 import type { LedFrame } from './lighting/frames'
+import { caseEdges, caseStart, columnShift, type BodyColor } from './casePlan'
 import './board.css'
 
 // Work in hundredths of a key unit, preserving the firmware's arbitrary rotation pivots.
@@ -15,15 +16,44 @@ export const centers = positions.map((p) => {
     y: Math.round((p.ry + dx * Math.sin(a) + dy * Math.cos(a)) * 100),
   }
 })
+// Keep firmware distances for analysis. Stagger the drawn columns like the
+// replica while retaining a full pitch between rows for readable labels.
+export const boardCenters = centers.map(({ x, y }, k) => {
+  if (positions[k].rot) return { x, y }
+  const column = Math.floor(Math.min(x, planWidth - x) / 100)
+  return { x, y: y + Math.round(100 * columnShift[column]) - (column < 2 ? 50 : 0) }
+})
+
+export function keyTransform(k: number) {
+  const { x, y } = boardCenters[k]
+  return `translate(${x} ${y}) rotate(${positions[k].rot})`
+}
+
 const shell =
-  'M-17 84Q-17 39 22 36L161 36Q178 36 189 14Q201 -17 235 -17H470Q517 -17 517 26V58Q517 83 540 83H578Q617 83 617 123V411Q617 450 650 464C766 520 850 603 895 716Q902 735 887 752L745 839Q720 854 702 826Q634 706 527 674Q475 659 377 664L23 668Q-17 668 -17 625Z'
-const inner =
-  'M-5 80Q-5 46 23 46H170Q187 46 197 18Q205 -6 234 -6H477Q505 -6 505 23V74Q505 95 525 95H579Q605 95 605 120V432Q605 458 638 478C741 530 835 610 881 716Q888 731 878 740L737 828Q721 840 709 817Q632 678 478 657L20 656Q-5 656 -5 630Z'
+  'M' +
+  caseStart.join(' ') +
+  caseEdges.map((edge) => (edge.length === 2 ? 'L' : 'C') + edge.join(' ')).join('') +
+  'Z'
+
+const finishes = {
+  White: {
+    plate: ['#ffffff', '#e3e4ea', '#bfc1cb', '#e4e5e9', '#fafafa', '#dedfe6'],
+    rim: ['#fff', '#c2c4cd', '#fdfdfd', '#a8abb6'],
+    base: ['#b2b4be', '#858897', '#c7c9d2'],
+    seam: '#797d8a',
+    socket: '#535560',
+  },
+  Black: {
+    plate: ['#555863', '#393b45', '#272932', '#333640', '#424550', '#30313a'],
+    rim: ['#898c95', '#34363e', '#696b76', '#24252d'],
+    base: ['#282a33', '#15161b', '#33353d'],
+    seam: '#101116',
+    socket: '#101116',
+  },
+}
 const tones = {
-  shell: ['#686973', '#383940', '#27292e', '#47484f'],
-  rim: ['#d4d7de', '#444852', '#8c8f95'],
   face: ['#fff', '#f8f8fb', '#ebecf1'],
-  edge: ['#fdfdff', '#d6d7dc', '#babdc6', '#a5a9b5'],
+  edge: ['#9a9ca9', '#e1e2ea', '#d6d7dc', '#a5a9b5', '#787b8b'],
   tint: ['#f3f1ff', '#e7e4ff', '#d8d2ff'],
   dark: ['#e9ebf1', '#e1e3eb', '#d3d5df'],
   candidate: ['#c97b32', '#a45a1e', '#8d451a'],
@@ -32,6 +62,7 @@ const tones = {
   off: ['#d7d9de', '#c7cad2', '#b9bec7'],
 }
 export type Props = {
+  body?: BodyColor
   layerStack?: { id: number; name: string; keys: string[] }[]
   onLayerPick?: (n: number) => void
   hands?: boolean
@@ -73,6 +104,7 @@ function size(text: string) {
             : Math.max(12, 86 / len)
 }
 export default function Board({
+  body = 'White',
   cells: providedCells,
   colors,
   ledFrame,
@@ -116,14 +148,15 @@ export default function Board({
     }
   }, [ledFrame])
   const cells = providedCells ?? positions.map((_, k) => resolve(active || stack(base, layer), k))
+  const { plate, rim, base: underside, seam, socket } = finishes[body]
   const paint = (name: string) => 'url(#' + uid + name + ')'
   function move(k: number, code: string, el: SVGGElement) {
-    const { x, y } = centers[k]
+    const { x, y } = boardCenters[k]
     const horizontal = code === 'ArrowRight' || code === 'ArrowLeft'
     const inc = code === 'ArrowRight' || code === 'ArrowDown' ? 1 : -1
     let best = Infinity,
       index = k
-    centers.forEach((p, i) => {
+    boardCenters.forEach((p, i) => {
       const distance = inc * (horizontal ? p.x - x : p.y - y)
       const offset = Math.abs(horizontal ? p.y - y : p.x - x)
       const score = distance + offset * 2.7
@@ -144,13 +177,17 @@ export default function Board({
       aria-label={'Glove80 · ' + (layerName ?? layers[layer]?.name ?? layer)}
     >
       <defs>
-        {Object.entries(tones).map(([name, colors]) => (
+        {Object.entries({ ...tones, plate, rim, underside }).map(([name, colors]) => (
           <linearGradient key={name} id={uid + name} x2="0" y2="100%">
             {colors.map((color, i) => (
               <stop key={i} offset={i / (colors.length - 1)} stopColor={color} />
             ))}
           </linearGradient>
         ))}
+        <radialGradient id={uid + 'well'} cx="34%" cy="44%" r="53%">
+          <stop stopColor="#141829" stopOpacity=".22" />
+          <stop offset="1" stopColor="#141829" stopOpacity="0" />
+        </radialGradient>
         <radialGradient id={uid + 'scoop'} cx="50%" cy="80%" r="80%">
           <stop stopColor="#ffffff" stopOpacity=".4" />
           <stop offset=".75" stopColor="#fff" stopOpacity="0" />
@@ -159,15 +196,23 @@ export default function Board({
       </defs>
       {[false, true].map((right) => (
         <g key={String(right)} transform={right ? 'translate(' + planWidth + ' 0) scale(-1 1)' : ''}>
-          <path d={shell} fill="#17181e" transform="translate(0 11)" />
-          <path d={shell} fill={paint('shell')} stroke="#17181c" strokeWidth="3" />
-          <path d={shell} fill="none" stroke={paint('rim')} strokeWidth="2" />
-          <path d={inner} fill="#1e2026" stroke="#131419" strokeWidth="3" />
+          <g transform="scale(100)" strokeLinejoin="round">
+            <path
+              d={shell}
+              transform="translate(0 .11)"
+              fill={paint('underside')}
+              stroke={seam}
+              strokeWidth=".085"
+            />
+            <path d={shell} transform="translate(0 .065)" fill={seam} stroke={seam} strokeWidth=".09" />
+            <path d={shell} fill={paint('plate')} stroke={paint('rim')} strokeWidth=".096" />
+            <path d={shell} fill={paint('well')} stroke="white" strokeOpacity=".33" strokeWidth=".012" />
+          </g>
         </g>
       ))}
       {cells.map((c: Cell, k) => {
         const p = positions[k],
-          { x, y } = centers[k]
+          { y } = boardCenters[k]
         const inherited = c.layer !== layer,
           off = c.raw === '&none',
           isHeld = held.includes(k),
@@ -195,12 +240,14 @@ export default function Board({
                     : k < 10 || c.raw.startsWith('&mo ')
                       ? 'dark'
                       : 'face'
+        // Higher rows tilt toward the home row, exposing the back of the switch.
+        const tilt = isThumb ? 0 : Math.round((350 - y) / 55)
         const ty = sub ? -1 : 10
-        const angle = p.rot
+        const dish = { x: -41, y: -41 + tilt / 2, width: 82, height: 78, rx: 10 }
         return (
           <g
             key={k}
-            transform={'translate(' + x + ' ' + y + ') rotate(' + angle + ')'}
+            transform={keyTransform(k)}
             data-pos={k}
             className={
               'cap ' +
@@ -258,37 +305,38 @@ export default function Board({
               }
             }}
           >
+            <rect x="-45" y="-44" width="94" height="96" rx="12" fill="#12152a" opacity=".23" />
             <rect
-              x="-49"
-              y="-48"
-              width="98"
-              height="98"
-              rx="14"
-              fill={hasRGB ? rgbColor : changed ? '#886af7' : '#101116'}
+              x="-46"
+              y={-46 - tilt}
+              width="92"
+              height="94"
+              rx="11"
+              fill={hasRGB ? rgbColor : changed ? '#886af7' : socket}
             />
             {ledFrame && <rect x="-49" y="-48" width="98" height="98" rx="14" fill="var(--key-led)" />}
             <g className="travel">
               <rect
-                x="-47"
-                y="-47"
-                width="94"
-                height="95"
-                rx="13"
+                x="-45"
+                y={-45 - tilt / 2}
+                width="90"
+                height="91"
+                rx="11"
                 fill={paint('edge')}
                 stroke={hasRGB ? rgbColor : lit ? '#b9abff' : isHeld ? '#00bc94' : '#f3f3fb'}
                 strokeWidth={hasRGB ? 6 : 1}
               />
               <rect
-                x="-44"
-                y="-45"
-                width="88"
-                height="84"
-                rx="12"
+                x="-42"
+                y={-42 + tilt / 2}
+                width="84"
+                height="80"
+                rx="10"
                 fill={paint(shade)}
                 stroke={lit ? '#baaaff' : off ? '#a9adb8' : 'white'}
                 strokeWidth="1.5"
               />
-              <rect x="-43" y="-44" width="86" height="82" rx="11" fill={paint('scoop')} />
+              <rect {...dish} fill={paint('scoop')} />
               {ledFrame && (
                 <>
                   <rect
@@ -301,22 +349,10 @@ export default function Board({
                     strokeWidth="5"
                     fill="none"
                   />
-                  {!lit && !isHeld && (
-                    <rect
-                      x="-43"
-                      y="-44"
-                      width="86"
-                      height="82"
-                      rx="11"
-                      fill="var(--key-led)"
-                      opacity=".28"
-                    />
-                  )}
+                  {!lit && !isHeld && <rect {...dish} fill="var(--key-led)" opacity=".28" />}
                 </>
               )}
-              {hasRGB && (
-                <rect x="-43" y="-44" width="86" height="82" rx="11" fill={rgbColor} opacity=".35" />
-              )}
+              {hasRGB && <rect {...dish} fill={rgbColor} opacity=".35" />}
               {(inherited || changed || hint.includes(k)) && (
                 <circle
                   cx="34"
@@ -371,8 +407,8 @@ export default function Board({
       {chord.length > 1 && (
         <g style={{ pointerEvents: 'none' }}>
           {[...chord].slice(1).map((k, i) => {
-            const a = centers[chord[i]],
-              b = centers[k]
+            const a = boardCenters[chord[i]],
+              b = boardCenters[k]
             return (
               <path
                 key={k}

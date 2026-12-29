@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import Board, { centers, type Props } from '../Board'
+import Board, { keyTransform, type Props } from '../Board'
 import { glyphs, layers, positions, table, stack, layerId, type Guide } from '../model'
 
 export type ExportProps = { guide: Guide; base: number }
@@ -177,9 +177,7 @@ function Card({
                 stroke="#c6721e"
                 strokeWidth="8"
                 strokeDasharray="12 7"
-                transform={
-                  'translate(' + centers[k].x + ' ' + centers[k].y + ') rotate(' + positions[k].rot + ')'
-                }
+                transform={keyTransform(k)}
               />
             ))}
           </svg>
